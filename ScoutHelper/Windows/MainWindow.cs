@@ -4,9 +4,11 @@ using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using CSharpFunctionalExtensions;
+using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
+using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
 using Dalamud.Utility.Numerics;
@@ -18,6 +20,7 @@ using ScoutHelper.Utils;
 using XIVHuntUtils.Models;
 using XIVHuntUtils.Utils;
 using static DitzyExtensions.MathUtils;
+using static DitzyExtensions.VectorExtensions;
 using static ScoutHelper.Utils.Utils;
 using TrainMob = ScoutHelper.Models.TrainMob;
 
@@ -47,6 +50,7 @@ public class MainWindow : Window, IDisposable {
 	private readonly BearManager _bearManager;
 	private readonly SirenManager _sirenManager;
 	private readonly TurtleManager _turtleManager;
+	private readonly DiscordManager _discordManager;
 	private readonly ConfigWindow _configWindow;
 
 	private readonly Lazy<Vector2> _buttonSize;
@@ -58,14 +62,22 @@ public class MainWindow : Window, IDisposable {
 	private readonly ISet<int> _alreadyContributedMobs = new HashSet<int>();
 
 	private bool _isCopyModeFullText;
-	private uint _selectedMode;
+	private uint _copyModeSelection;
 	private bool _latestNoticesAreAcknowledged;
 	private Vector4 _noticeAckButtonColor = DangerFgColor;
+	private string _latestGeneratedText = "";
 
 	// turtle stuff
 	private string _collabInput = "";
 	private string _collabLink = "";
 	private bool _closeTurtleCollabPopup = false;
+
+	// discord stuff
+	private bool _postToDiscord = false;
+
+	private bool DiscordEnabled => !string.IsNullOrWhiteSpace(_conf.DiscordWebhook);
+
+	private Vector2 ButtonSize => _buttonSize.Value;
 
 	public MainWindow(
 		IFramework framework,
@@ -77,6 +89,7 @@ public class MainWindow : Window, IDisposable {
 		BearManager bearManager,
 		SirenManager sirenManager,
 		TurtleManager turtleManager,
+		DiscordManager discordManager,
 		ConfigWindow configWindow
 	) : base(
 		Strings.MainWindowTitle,
@@ -91,10 +104,11 @@ public class MainWindow : Window, IDisposable {
 		_bearManager = bearManager;
 		_sirenManager = sirenManager;
 		_turtleManager = turtleManager;
+		_discordManager = discordManager;
 		_configWindow = configWindow;
 
 		_isCopyModeFullText = _conf.IsCopyModeFullText;
-		_selectedMode = _isCopyModeFullText ? 1U : 0U;
+		_copyModeSelection = _isCopyModeFullText ? 1U : 0U;
 
 		SizeConstraints = new WindowSizeConstraints {
 			MinimumSize = new Vector2(64, 32),
@@ -109,22 +123,24 @@ public class MainWindow : Window, IDisposable {
 			}
 		);
 
-		_buttonSize = new Lazy<Vector2>(
-			() => {
+		// lazy calculate a full width button size required to
+		_buttonSize = new Lazy<Vector2>(() => {
 				try {
+					var spacing = ImGui.GetStyle().ItemSpacing.Y;
+					var padding = ImGui.GetStyle().FramePadding;
 					var buttonSize = new[] {
 							[Strings.BearButton],
 							[Strings.SirenButton],
 							[Strings.TurtleButton, Strings.TurtleCollabButton],
 							new[] { Strings.CopyModeLinkButton, Strings.CopyModeFullTextButton, },
 						}
-						.Select(
-							labels => labels
-								.Select(s => ImGuiHelpers.GetButtonSize(s))
-								.Aggregate((a, b) => new Vector2(Math.Max(a.X, b.X), Math.Max(a.Y, b.Y)))
+						.Select(labels => labels
+							.Select(s => ImGuiHelpers.GetButtonSize(s))
+							.Aggregate((a, b) => new Vector2(a.X + b.X + spacing, Math.Max(a.Y, b.Y)))
 						)
 						.MaxBy(size => size.X);
-					buttonSize.X += 4 * ImGui.GetFontSize(); // add some horizontal padding
+					// buttonSize.X += 4 * ImGui.GetFontSize(); // add some horizontal padding
+					buttonSize.X += ImGui.CalcTextSize("____").X; // add some horizontal padding
 					return buttonSize;
 				} catch (Exception e) {
 					_log.Error(e, "error while determining button size.");
@@ -136,33 +152,29 @@ public class MainWindow : Window, IDisposable {
 		_notices = Constants.Notices;
 
 		_noticeFrameBorderSize = new Lazy<float>(() => ImGuiHelpers.GlobalScaleSafe * (NoticeHasBorder ? 1 : 0));
-		_noticeFrameWrap = new Lazy<float>(
-			() => new[] {
-				_buttonSize.Value.X,
+		_noticeFrameWrap = new Lazy<float>(() => new[] {
+				ButtonSize.X,
 				-2 * ImGui.GetStyle().FramePadding.X,
 				-ImGui.CalcTextSize(NoticeBulletChar).X,
 			}.Sum()
 		);
 		var noticeAckButtonSize = new Lazy<Vector2>(() => ImGuiHelpers.GetButtonSize(Strings.MainWindowNoticesAck));
-		_noticeFrameHeight = new Lazy<float>(
-			() => new[] {
+		_noticeFrameHeight = new Lazy<float>(() => new[] {
 				2 * ImGui.GetStyle().FramePadding.Y,
 				ImGui.CalcTextSize(Strings.MainWindowSectionLabelNotices).Y,
 				4 * ImGui.GetStyle().ItemSpacing.Y,
 				noticeAckButtonSize.Value.Y,
 				2 * _noticeFrameBorderSize.Value,
 				_notices
-					.Select(
-						notice =>
-							ImGui.CalcTextSize(notice, wrapWidth: _noticeFrameWrap.Value).Y
-							+ ImGui.GetStyle().ItemSpacing.Y
+					.Select(notice =>
+						ImGui.CalcTextSize(notice, wrapWidth: _noticeFrameWrap.Value).Y
+						+ ImGui.GetStyle().ItemSpacing.Y
 					)
 					.Sum(),
 			}.Sum()
 		);
-		_noticeAckButtonPos = new Lazy<Vector2>(
-			() => V2(
-				(_buttonSize.Value.X - noticeAckButtonSize.Value.X) / 2,
+		_noticeAckButtonPos = new Lazy<Vector2>(() => V2(
+				(ButtonSize.X - noticeAckButtonSize.Value.X) / 2,
 				_noticeFrameHeight.Value - noticeAckButtonSize.Value.Y - ImGui.GetStyle().FramePadding.Y -
 				2 * _noticeFrameBorderSize.Value
 			)
@@ -186,6 +198,13 @@ public class MainWindow : Window, IDisposable {
 		ImGuiPlus.Separator();
 
 		DrawGeneratorButtons();
+
+		if (DiscordEnabled && _conf.DiscordShowButton) {
+			ImGuiPlus.Separator();
+			DrawDiscordSection();
+		}
+
+		DrawDiscordVerifyPopup();
 	}
 
 	private unsafe void DrawNotices() {
@@ -196,11 +215,10 @@ public class MainWindow : Window, IDisposable {
 
 		ImGuiPlus
 			.WithStyle(NoticeStyleColors)
-			.Do(
-				() => {
+			.Do(() => {
 					var startedChildFrame = ImGui.BeginChildFrame(
 						ImGui.GetID("notice panel"),
-						_buttonSize.Value.WithY(_noticeFrameHeight.Value),
+						ButtonSize.WithY(_noticeFrameHeight.Value),
 						ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.AlwaysAutoResize
 					);
 					if (!startedChildFrame) return;
@@ -208,13 +226,11 @@ public class MainWindow : Window, IDisposable {
 					ImGuiHelpers.CenteredText(Strings.MainWindowSectionLabelNotices);
 					ImGuiPlus
 						.WithStyle(ImGuiStyleVar.CellPadding, V2(0, 0))
-						.Do(
-							() => {
+						.Do(() => {
 								if (!ImGui.BeginTable("notices", 2, ImGuiTableFlags.SizingFixedFit))
 									return;
 
-								_notices.ForEach(
-									notice => {
+								_notices.ForEach(notice => {
 										ImGui.TableNextRow();
 										ImGui.TableNextColumn();
 										ImGui.Text(NoticeBulletChar);
@@ -234,8 +250,7 @@ public class MainWindow : Window, IDisposable {
 					ImGuiPlus
 						.WithStyle(ImGuiCol.Text, _noticeAckButtonColor)
 						.WithStyle(ImGuiStyleVar.FrameBorderSize, _noticeFrameBorderSize.Value)
-						.Do(
-							() => {
+						.Do(() => {
 								ImGui.SetCursorPos(_noticeAckButtonPos.Value);
 								if (!ImGui.Button(Strings.MainWindowNoticesAck)) return;
 
@@ -244,8 +259,7 @@ public class MainWindow : Window, IDisposable {
 								_latestNoticesAreAcknowledged = true;
 							}
 						);
-					ImGuiPlus.WithStyle(ImGuiCol.Text, textColor).Do(
-						() => {
+					ImGuiPlus.WithStyle(ImGuiCol.Text, textColor).Do(() => {
 							if (ImGui.IsItemHovered()) {
 								ImGuiPlus.CreateTooltip(Strings.MainWindowNoticesAckTooltip);
 								_noticeAckButtonColor = DangerBgColor;
@@ -270,9 +284,9 @@ public class MainWindow : Window, IDisposable {
 			_configWindow.IsOpen = true;
 		}
 
-		var modes = new[] { Strings.CopyModeLinkButton, Strings.CopyModeFullTextButton };
-		if (ImGuiPlus.ToggleBar("mode", ref _selectedMode, _buttonSize.Value, modes))
-			_isCopyModeFullText = _selectedMode == 1;
+		var copyModes = new[] { Strings.CopyModeLinkButton, Strings.CopyModeFullTextButton };
+		if (ImGuiPlus.ToggleBar("mode", ref _copyModeSelection, ButtonSize, copyModes))
+			_isCopyModeFullText = _copyModeSelection == 1;
 	}
 
 	private static void DrawModeTooltipContents() {
@@ -296,32 +310,9 @@ public class MainWindow : Window, IDisposable {
 	private void DrawGeneratorButtons() {
 		ImGuiHelpers.CenteredText(Strings.MainWindowSectionLabelGenerators);
 
-		if (ImGui.Button(Strings.BearButton, _buttonSize.Value)) {
-			_chat.TaggedPrint("Generating Bear link...");
-			GenerateLinkAsync(
-				train => _bearManager.GenerateBearLink(_playerState.WorldName(), train),
-				(trainList, bearTrainLink) => {
-					_chat.TaggedPrint($"Bear train link: {bearTrainLink.Url}");
-					_chat.TaggedPrint($"Train admin password: {bearTrainLink.Password}");
-					CopyLink(trainList, "bear", bearTrainLink.HighestPatch, bearTrainLink.Url);
-				}
-			);
-		}
-		if (ImGui.IsItemHovered()) ImGuiPlus.CreateTooltip(Strings.BearButtonTooltip);
+		DrawBearButton();
 
-		if (ImGui.Button(Strings.SirenButton, _buttonSize.Value)) {
-			_chat.TaggedPrint("Generating Siren link...");
-			GenerateLink(
-				train => _sirenManager.GenerateSirenLink(train),
-				(trainList, sirenLink) => {
-					sirenLink
-						.ForEachError(errorMessage => _chat.TaggedPrintError(errorMessage))
-						.Value
-						.Execute(linkData => CopyLink(trainList, "siren", linkData.HighestPatch, linkData.Url));
-				}
-			);
-		}
-		if (ImGui.IsItemHovered()) ImGuiPlus.CreateTooltip(Strings.SirenButtonTooltip);
+		DrawSirenButton();
 
 		DrawTurtleButtons();
 		if (ImGui.BeginPopup("turtle collab popup")) {
@@ -335,36 +326,79 @@ public class MainWindow : Window, IDisposable {
 		}
 	}
 
+	private void DrawSirenButton() {
+		var buttonState = GeneratorButton(
+			"siren_button",
+			Strings.SirenButton,
+			ButtonSize,
+			ImDrawFlags.RoundCornersAll,
+			Strings.SirenButtonTooltip
+		);
+
+		if (!buttonState.gen) return;
+
+		_chat.TaggedPrint("Generating Siren link...");
+		GenerateLink(
+			train => _sirenManager.GenerateSirenLink(train),
+			(trainList, sirenLink) => {
+				sirenLink
+					.ForEachError(errorMessage => _chat.TaggedPrintError(errorMessage))
+					.Value
+					.Execute(linkData => CopyLink(trainList, "siren", linkData.HighestPatch, linkData.Url, buttonState.disc));
+			}
+		);
+	}
+
+	private void DrawBearButton() {
+		var buttonState = GeneratorButton(
+			"bear_button",
+			Strings.BearButton,
+			ButtonSize,
+			ImDrawFlags.RoundCornersAll,
+			Strings.BearButtonTooltip
+		);
+
+		if (!buttonState.gen) return;
+
+		_chat.TaggedPrint("Generating Bear link...");
+		GenerateLinkAsync(
+			train => _bearManager.GenerateBearLink(_playerState.WorldName(), train),
+			(trainList, bearTrainLink) => {
+				_chat.TaggedPrint($"Bear train link: {bearTrainLink.Url}");
+				_chat.TaggedPrint($"Train admin password: {bearTrainLink.Password}");
+				CopyLink(trainList, "bear", bearTrainLink.HighestPatch, bearTrainLink.Url, buttonState.disc);
+			}
+		);
+	}
+
 	private unsafe void DrawTurtleButtons() {
 		var itemSpacing = ImGui.GetStyle().ItemSpacing;
-		var turtCollabButtonSize = _buttonSize.Value with {
-			X = ImGuiHelpers.GetButtonSize(Strings.TurtleCollabButton).X - itemSpacing.Y
+
+		var turtCollabButtonSize = ButtonSize with {
+			X = ImGuiHelpers.GetButtonSize(Strings.TurtleCollabButton).X
 		};
-		var turtButtonSize = (_buttonSize.Value - turtCollabButtonSize - itemSpacing.Transpose()) with {
-			Y = _buttonSize.Value.Y
+		var turtButtonSize = (ButtonSize - turtCollabButtonSize - itemSpacing.YX()) with {
+			Y = ButtonSize.Y
 		};
 
-		var turtlePressed = ToggleButton.ButtonEx(
+		var buttonState = GeneratorButton(
+			"turtle_button",
 			Strings.TurtleButton,
 			turtButtonSize,
-			ImGuiButtonFlags.MouseButtonDefault,
-			ImDrawFlags.RoundCornersLeft
+			ImDrawFlags.RoundCornersLeft,
+			_turtleManager.IsTurtleCollabbing ? Strings.TurtleButtonActiveCollabTooltip : Strings.TurtleButtonTooltip
 		);
-		if (ImGui.IsItemHovered())
-			ImGuiPlus.CreateTooltip(
-				_turtleManager.IsTurtleCollabbing ? Strings.TurtleButtonActiveCollabTooltip : Strings.TurtleButtonTooltip
-			);
-		if (turtlePressed) {
+		if (buttonState.gen) {
 			if (_turtleManager.IsTurtleCollabbing) {
 				PushLatestMobsToTurtle();
 			} else {
 				_chat.TaggedPrint("Generating Turtle link...");
 				GenerateLinkAsync(
-					train => _turtleManager.GenerateTurtleLink(train),
+					train => _turtleManager.GenerateTurtleLink(_playerState.WorldName(), train),
 					(trainList, turtleTrainLink) => {
 						_chat.TaggedPrint($"Turtle train link: {turtleTrainLink.ReadonlyUrl}");
 						_chat.TaggedPrint($"Turtle collaborate link: {turtleTrainLink.CollabUrl}");
-						CopyLink(trainList, "turtle", turtleTrainLink.HighestPatch, turtleTrainLink.ReadonlyUrl);
+						CopyLink(trainList, "turtle", turtleTrainLink.HighestPatch, turtleTrainLink.ReadonlyUrl, buttonState.disc);
 					}
 				);
 			}
@@ -389,7 +423,7 @@ public class MainWindow : Window, IDisposable {
 	}
 
 	private void DrawTurtleCollabPopup() {
-		var contentWidth = 1.5f * _buttonSize.Value.X;
+		var contentWidth = 1.5f * ButtonSize.X;
 		ImGui.PushTextWrapPos(contentWidth);
 
 		ImGuiPlus.Heading("SESSION", centered: true);
@@ -413,11 +447,10 @@ public class MainWindow : Window, IDisposable {
 		ImGuiPlus.Separator();
 		ImGuiPlus.Heading("NEW", centered: true);
 		ImGui.TextWrapped("start a new scout session on turtle for other scouters to join and contribute to.");
-		if (ImGui.Button("START NEW SESSION", _buttonSize.Value with { X = contentWidth })) {
+		if (ImGui.Button("START NEW SESSION", ButtonSize with { X = contentWidth })) {
 			_turtleManager
-				.GenerateTurtleLink(new List<TrainMob>(), allowEmpty: true)
-				.Then(
-					result => result.Match(
+				.GenerateTurtleLink(_playerState.WorldName(), new List<TrainMob>(), allowEmpty: true)
+				.Then(result => result.Match(
 						linkData => {
 							_collabInput = $"{linkData.Slug}/{linkData.CollabPassword}";
 							if (JoinTurtleCollabSession(_collabInput)) _closeTurtleCollabPopup = true;
@@ -453,6 +486,127 @@ public class MainWindow : Window, IDisposable {
 		ImGui.PopTextWrapPos();
 	}
 
+	private (bool gen, bool disc) GeneratorButton(
+		string strId,
+		string label,
+		Vector2 size,
+		ImDrawFlags corners,
+		string tooltip
+	) {
+		var buttonState = ImGuiPlus.ButtonEx(
+			strId,
+			label,
+			size,
+			corners,
+			(int)ImGuiButtonFlags.MouseButtonLeft | (DiscordEnabled ? (int)ImGuiButtonFlags.MouseButtonRight : 0)
+		);
+		if (buttonState.IsHovered) ImGuiPlus.CreateTooltip(tooltip);
+
+		return (buttonState.IsClicked, DiscordEnabled && buttonState.IsRightClicked);
+	}
+
+	private void DrawDiscordSection() {
+		var (clicked, hovered, held) = DrawDiscordButton("disc_button");
+
+		if (hovered) {
+			ImGuiPlus.CreateTooltip("post the last generated link/text to discord");
+		}
+
+		if (clicked) {
+			_postToDiscord = true;
+			_log.Debug("discord pwease :3");
+		}
+
+		if (!_postToDiscord) return;
+
+		if (_conf.DiscordSkipConfirmation) {
+			_ = PostToDiscord(_latestGeneratedText);
+		} else {
+			ImGui.OpenPopup("discord_verify");
+		}
+
+		_postToDiscord = false;
+	}
+
+	private void DrawDiscordVerifyPopup() {
+		using var popupOpen = ImRaii.PopupModal("discord_verify", ImGuiWindowFlags.AlwaysAutoResize);
+		if (!popupOpen) return;
+
+		var style = ImGui.GetStyle();
+		var postText = _discordManager.GetPostText(_latestGeneratedText);
+		var promptText = "Are you sure you want to post the above text to discord?";
+		Vector2 textSize;
+		Vector2 frameSize;
+
+		using (ImRaii.PushFont(UiBuilder.MonoFont)) {
+			textSize = ImGui.CalcTextSize(postText, wrapWidth: ImGui.GetFontSize() * 32);
+			frameSize = textSize + style.WindowPadding * 2;
+		}
+
+		var buttonSize = ImGuiHelpers.GetButtonSize("___YES___");
+		var buttonsWidth = buttonSize.X * 2 + style.ItemSpacing.X;
+		var promptSize = ImGui.CalcTextSize(promptText) + style.WindowPadding;
+		frameSize.X = MathF.Max(MathF.Max(frameSize.X, buttonsWidth), promptSize.X);
+
+		using (ImRaii.Child("post_text", frameSize, true, ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoScrollbar)) {
+			using var _ = ImRaii.PushFont(UiBuilder.MonoFont);
+			ImGui.TextWrapped(postText);
+		}
+
+		ImGui.Dummy(Vector2.Zero);
+		ImGui.TextWrapped(promptText);
+
+		ImGuiHelpers.CenterCursorFor(buttonsWidth);
+		if (ImGui.Button("NO", buttonSize)) {
+			ImGui.CloseCurrentPopup();
+		}
+		ImGui.SameLine();
+		if (ImGui.Button("YES", buttonSize)) {
+			_ = PostToDiscord(_latestGeneratedText);
+			ImGui.CloseCurrentPopup();
+		}
+	}
+
+	private (bool clicked, bool hovered, bool held) DrawDiscordButton(string strId) {
+		var nullReturn = (false, false, false);
+
+		var window = ImGuiP.GetCurrentWindow();
+		if (window.SkipItems)
+			return nullReturn;
+
+		var id = ImGui.GetID(strId);
+		var style = ImGui.GetStyle();
+		var screenPos = window.DC.CursorPos;
+		var boundingBox = new ImRect(screenPos, screenPos + ButtonSize);
+		var textArea = new ImRect(boundingBox.Min + style.FramePadding, boundingBox.Max - style.FramePadding);
+
+		var clicked = ImGui.Button($"##{strId}", ButtonSize);
+		var hovered = ImGui.IsItemHovered();
+		var held = ImGui.IsItemActive();
+
+		var textSize = ImGui.CalcTextSize("post to");
+		var logoSize = _discordManager.IconFg.Size;
+		var logoScaleFactor = 0.8f * textSize.Y / logoSize.Y;
+		logoSize *= logoScaleFactor;
+		var gapSize = V2(34, 0) * logoScaleFactor;
+		var totalSize = (textSize + logoSize + gapSize) with { Y = textSize.Y };
+
+		var textPos = textArea.GetCenter() - V2(totalSize.X / 2, textSize.Y / 2);
+		var logoPos = (textPos + textSize + gapSize) with { Y = textArea.GetCenter().Y - logoSize.Y / 2 };
+		var textColor = ImGui.GetColorU32(ImGuiCol.Text);
+		ImGuiP.RenderTextClipped(textPos, textPos + textSize, "post to", textSizeIfKnown: textSize, clipRect: boundingBox);
+		ImGui.GetWindowDrawList().AddImage(
+			_discordManager.IconFg.Handle,
+			logoPos,
+			logoPos + logoSize,
+			Vector2.Zero,
+			Vector2.One,
+			textColor
+		);
+
+		return (clicked, hovered, held);
+	}
+
 	private bool JoinTurtleCollabSession(string collabLink) {
 		var collabInfo = _turtleManager.JoinCollabSession(collabLink);
 
@@ -475,26 +629,23 @@ public class MainWindow : Window, IDisposable {
 	private void PushLatestMobsToTurtle() {
 		// _chat.TaggedPrint($"Contributing marks to turtle session: {_collabLink}");
 		GetTrainMobs(out _)
-			.Map(
-				train => {
+			.Map(train => {
 					var trainSet = train.ToHashSet();
 					trainSet.RemoveWhere(mob => _alreadyContributedMobs.Contains(mob.GetHashCode()));
 					return trainSet.AsList();
 				}
 			)
 			.Tap(train => _chat.TaggedPrint($"pushing {train.Count} new marks to: {_collabInput}"))
-			.Bind(
-				train => _turtleManager.UpdateCurrentSession(train)
-					.Then(
-						updateStatus => {
-							if (updateStatus == TurtleHttpStatus.NoSupportedMobs)
-								_chat.TaggedPrint("no mobs supported by turtle were in the newest batch of mobs.");
+			.Bind(train => _turtleManager.UpdateCurrentSession(train)
+				.Then(updateStatus => {
+						if (updateStatus == TurtleHttpStatus.NoSupportedMobs)
+							_chat.TaggedPrint("no mobs supported by turtle were in the newest batch of mobs.");
 
-							return updateStatus is TurtleHttpStatus.Success or TurtleHttpStatus.NoSupportedMobs
-								? Result.Success<IList<TrainMob>, string>(train)
-								: "an error occurred while trying to update the marks in the current turtle session. please try again later.";
-						}
-					)
+						return updateStatus is TurtleHttpStatus.Success or TurtleHttpStatus.NoSupportedMobs
+							? Result.Success<IList<TrainMob>, string>(train)
+							: "an error occurred while trying to update the marks in the current turtle session. please try again later.";
+					}
+				)
 			)
 			.Match(
 				train => {
@@ -503,8 +654,7 @@ public class MainWindow : Window, IDisposable {
 				},
 				errorMessage => _chat.TaggedPrintError(errorMessage)
 			)
-			.ContinueWith(
-				task => {
+			.ContinueWith(task => {
 					if (task.IsCompletedSuccessfully) return;
 					_log.Error(task.Exception, "uncaught exception when updating turtle session.");
 				}
@@ -548,10 +698,15 @@ public class MainWindow : Window, IDisposable {
 		return result;
 	}
 
-	private async void CopyLink(IList<TrainMob> trainList, string tracker, Patch highestPatch, string link) {
+	private async void CopyLink(
+		IList<TrainMob> trainList,
+		string tracker,
+		Patch highestPatch,
+		string link,
+		bool postToDiscord
+	) {
 		if (_isCopyModeFullText) {
-			var fullText = await _framework.RunOnFrameworkThread(
-				() => FormatTemplate(
+			var fullText = await _framework.RunOnFrameworkThread(() => FormatTemplate(
 					_conf.CopyTemplate,
 					trainList,
 					tracker,
@@ -562,9 +717,23 @@ public class MainWindow : Window, IDisposable {
 			);
 			ImGui.SetClipboardText(fullText);
 			_chat.TaggedPrint($"Copied full text to clipboard: {fullText}");
+			_latestGeneratedText = fullText;
 		} else {
 			ImGui.SetClipboardText(link);
 			_chat.TaggedPrint($"Copied link to clipboard: {link}");
+			_latestGeneratedText = link;
 		}
+
+		// if (postToDiscord) _ = PostToDiscord(_latestGeneratedText);
+		_postToDiscord = postToDiscord;
+	}
+
+	private async Task PostToDiscord(string msg) {
+		await _discordManager.PostToDiscord(msg)
+			.ContinueWith(task => {
+					if (task.IsCompletedSuccessfully) _chat.TaggedPrint("Posted to Discord");
+					else _chat.TaggedPrintError("Failed to post to Discord");
+				}
+			);
 	}
 }

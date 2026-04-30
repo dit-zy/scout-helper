@@ -61,9 +61,9 @@
       },
       "XIVHuntUtils": {
         "type": "Direct",
-        "requested": "[1.6.2, )",
-        "resolved": "1.6.2",
-        "contentHash": "OrKTlCD6rV6EKSoeQrTFlvCL8m4gasSGjBJTWIVysICnh/9RQ+LRHl2pUndD9GfjCV0FULR+SPSiqvI0j5gT8g==",
+        "requested": "[1.6.3-SNAPSHOT-1, )",
+        "resolved": "1.6.3-SNAPSHOT-1",
+        "contentHash": "YKMN+8c04tHvDcZV5QtIo+f7pFN2iuvXm/XlzLTo1gJ5y9UyUlQpyv+iymvhPuuI1F6oESCpDx/6QhgUOBITbA==",
         "dependencies": {
           "CSharpFunctionalExtensions": "3.6.0",
           "DitzyExtensions": "3.2.0"

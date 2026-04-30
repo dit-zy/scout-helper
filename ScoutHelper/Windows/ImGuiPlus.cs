@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
+using DitzyExtensions;
 using DitzyExtensions.Functional;
 
 namespace ScoutHelper.Windows;
@@ -15,8 +17,7 @@ public static class ImGuiPlus {
 	private static readonly Stack<Vector2> CursorPosStack = new(4);
 
 	public static Vector2 WithCursorPos(Action<Vector2> action) =>
-		WithCursorPos<object?>(
-			cursorPos => {
+		WithCursorPos<object?>(cursorPos => {
 				action.Invoke(cursorPos);
 				return null;
 			}
@@ -59,8 +60,7 @@ public static class ImGuiPlus {
 		public T Do<T>(Func<T> drawAction) {
 			var setupsApplied = 0;
 			try {
-				_styleSetups.ForEach(
-					setup => {
+				_styleSetups.ForEach(setup => {
 						setup();
 						setupsApplied += 1;
 					}
@@ -82,14 +82,12 @@ public static class ImGuiPlus {
 
 		public StyleWrapper WithStyle(IEnumerable<(ImGuiCol, Vector4)> styles) {
 			var styleCount = 0;
-			_styleSetups.Add(
-				() =>
-					styles.ForEach(
-						style => {
-							ImGui.PushStyleColor(style.Item1, style.Item2);
-							styleCount += 1;
-						}
-					)
+			_styleSetups.Add(() =>
+				styles.ForEach(style => {
+						ImGui.PushStyleColor(style.Item1, style.Item2);
+						styleCount += 1;
+					}
+				)
 			);
 			_styleTeardowns.Add(() => ImGui.PopStyleColor(styleCount));
 			return this;
@@ -103,14 +101,12 @@ public static class ImGuiPlus {
 
 		public StyleWrapper WithStyle(IEnumerable<(ImGuiStyleVar, Vector2)> styles) {
 			var styleCount = 0;
-			_styleSetups.Add(
-				() =>
-					styles.ForEach(
-						style => {
-							ImGui.PushStyleVar(style.Item1, style.Item2);
-							styleCount += 1;
-						}
-					)
+			_styleSetups.Add(() =>
+				styles.ForEach(style => {
+						ImGui.PushStyleVar(style.Item1, style.Item2);
+						styleCount += 1;
+					}
+				)
 			);
 			_styleTeardowns.Add(() => ImGui.PopStyleVar(styleCount));
 			return this;
@@ -124,14 +120,12 @@ public static class ImGuiPlus {
 
 		public StyleWrapper WithStyle(IEnumerable<(ImGuiStyleVar, float)> styles) {
 			var styleCount = 0;
-			_styleSetups.Add(
-				() =>
-					styles.ForEach(
-						style => {
-							ImGui.PushStyleVar(style.Item1, style.Item2);
-							styleCount += 1;
-						}
-					)
+			_styleSetups.Add(() =>
+				styles.ForEach(style => {
+						ImGui.PushStyleVar(style.Item1, style.Item2);
+						styleCount += 1;
+					}
+				)
 			);
 			_styleTeardowns.Add(() => ImGui.PopStyleVar(styleCount));
 			return this;
@@ -174,6 +168,10 @@ public static class ImGuiPlus {
 		ImGui.Dummy(dummySize);
 		ImGui.Separator();
 		ImGui.Dummy(dummySize);
+	}
+
+	public static void ParagraphSpacing() {
+		ImGui.Dummy(MathUtils.V2(0, 0.50f * ImGui.GetFontSize()));
 	}
 
 	public static void CreateTooltip(string text, float width = 12f) {
@@ -229,8 +227,7 @@ public static class ImGuiPlus {
 		buttonConfigs[0].cornerFlags = ImDrawFlags.RoundCornersLeft;
 		buttonConfigs[^1].cornerFlags = ImDrawFlags.RoundCornersRight;
 
-		buttonConfigs.ForEach(
-			(buttonConfig, i) => {
+		buttonConfigs.ForEach((buttonConfig, i) => {
 				if (0 < i) ImGui.SameLine(0, 0);
 				ToggleBarButton(buttonConfig.label, (uint)i, ref newSelection, buttonSize, buttonConfig.cornerFlags);
 			}

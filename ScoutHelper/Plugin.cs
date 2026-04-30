@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Dalamud.Game.Command;
+using Dalamud.Interface.GameFonts;
+using Dalamud.Interface.ManagedFontAtlas;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
@@ -37,7 +39,8 @@ public sealed class Plugin : IDalamudPlugin {
 		IClientState clientState,
 		IPlayerState playerState,
 		IDataManager dataManager,
-		IObjectTable objectTable
+		IObjectTable objectTable,
+		ITextureProvider textureProvider
 	) {
 		_log = log;
 
@@ -54,12 +57,14 @@ public sealed class Plugin : IDalamudPlugin {
 			.AddSingleton(playerState)
 			.AddSingleton(dataManager)
 			.AddSingleton(objectTable)
+			.AddSingleton(textureProvider)
 			.AddSingleton(conf)
 			.AddSingleton(
 				new ScoutHelperOptions(
 					pluginInterface.PluginFilePath(Constants.BearDataFile),
 					pluginInterface.PluginFilePath(Constants.SirenDataFile),
-					pluginInterface.PluginFilePath(Constants.TurtleDataFile)
+					pluginInterface.PluginFilePath(Constants.TurtleDataFile),
+					pluginInterface.PluginFilePath(Constants.DiscordIconFilePrefix)
 				)
 			)
 			.AddSingleton<IMobManager, MobManager>()
@@ -69,6 +74,7 @@ public sealed class Plugin : IDalamudPlugin {
 			.AddSingleton<BearManager>()
 			.AddSingleton<SirenManager>()
 			.AddSingleton<TurtleManager>()
+			.AddSingleton<DiscordManager>()
 			.AddSingleton<ConfigWindow>()
 			.AddSingleton<MainWindow>()
 			.AddSingleton<InitializationManager>()

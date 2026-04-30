@@ -3,5 +3,6 @@
 public record ScoutHelperOptions(
 	string BearDataFile,
 	string SirenDataFile,
-	string TurtleDataFile
+	string TurtleDataFile,
+	string DiscordIconFilePrefix
 );

@@ -17,7 +17,7 @@ public static partial class XivExtensions {
 	[GeneratedRegex(@" \d{1,2}$")] private static partial Regex InstanceRegex();
 
 	public static string WorldName(this IPlayerState playerState) =>
-		playerState.CurrentWorld.ValueNullable?.Name.ToString() ?? "Not Found";
+		playerState.CurrentWorld.ValueNullable?.Name.ToString() ?? "Unknown World";
 
 	public static string PlayerTag(this IPlayerState playerState) =>
 		playerState

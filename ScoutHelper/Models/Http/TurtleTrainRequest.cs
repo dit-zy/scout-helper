@@ -7,6 +7,8 @@ namespace ScoutHelper.Models.Http;
 using TurtleTrainRequestMapData = IDictionary<string, IList<TurtleTrainRequestPointData>>;
 
 public record TurtleTrainRequest {
+	[JsonProperty("title")] public string Title { get; init; } = string.Empty;
+
 	[JsonProperty("custom_points")] public IList<string> CustomPoints { get; } = [];
 
 	[JsonProperty("point_data")]
@@ -14,9 +16,11 @@ public record TurtleTrainRequest {
 		= new Dictionary<string, TurtleTrainRequestMapData>();
 
 	public static TurtleTrainRequest CreateRequest(
+		string title,
 		IEnumerable<(uint mapId, uint instance, uint pointId, uint mobId)> foundMobs
 	) {
 		return new TurtleTrainRequest() {
+			Title = title,
 			PointData = foundMobs
 				.Select(point => (point.mapId.ToString(), point.instance.ToString(), point.pointId, point.mobId))
 				.Select(point => (point.Item1, (point.Item2, new TurtleTrainRequestPointData(point.mobId, point.pointId))))

@@ -35,6 +35,11 @@ public class Configuration : IPluginConfiguration {
 	public bool IncludeNameInTurtleSession = true;
 	public bool IncludeOccupiedSpawnsInTurtleSession = true;
 
+	public string DiscordWebhook = string.Empty;
+	public bool DiscordShowButton = true;
+	public bool DiscordEnableGenAltClick = true;
+	public bool DiscordSkipConfirmation = false;
+
 	public string CopyTemplate = Constants.DefaultCopyTemplate;
 	public bool IsCopyModeFullText = false;
 

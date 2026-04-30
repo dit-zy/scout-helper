@@ -32,6 +32,8 @@ public static class Constants {
 	public const string SirenDataFile = @"Data\Siren.json";
 	public const string TurtleDataFile = @"Data\Turtle.json";
 
+	public const string DiscordIconFilePrefix = @"Images\discord-logo";
+
 	#endregion
 
 	#region patch update constants
@@ -54,6 +56,11 @@ public static class Constants {
 		PluginNamespace,
 		PluginVersion
 	);
+
+	public static readonly string DiscordUsername = "Scout Helper";
+
+	public static readonly string DiscordAvatarUrl =
+		"https://raw.githubusercontent.com/dit-zy/scout-helper/refs/heads/main/images/icon.png";
 
 	#endregion
 

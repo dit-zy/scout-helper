@@ -27,10 +27,11 @@ public class ConfigWindow : Window, IDisposable {
 	private static readonly IList<TrainMob> PreviewTrainList = new[] {
 			"Gourmand", "Chef's Kiss", "Little Mischief", "Poub"
 		}
-		.Select(
-			name => new TrainMob(name, 3654, 1634, 3214, 2, V2(35, 64), false, DateTime.Now)
+		.Select(name => new TrainMob(name, 3654, 1634, 3214, 2, V2(35, 64), false, DateTime.Now)
 		)
 		.ToImmutableList();
+
+	private delegate void RefAction<T>(ref T value);
 
 	private static readonly uint InputScalarStep = 1U;
 	private static readonly Configuration DefaultConf = new();
@@ -91,6 +92,7 @@ public class ConfigWindow : Window, IDisposable {
 
 		if (ImGui.BeginTabBar("conf_tabs")) {
 			DrawTab("TEMPLATE", DrawTemplateTab);
+			DrawTab("ADVANCED", DrawAdvancedTab);
 			DrawTab("TWEAKS", DrawTweaksTab);
 			ImGui.EndTabBar();
 		}
@@ -108,11 +110,20 @@ public class ConfigWindow : Window, IDisposable {
 
 	private void DrawTemplateTab() {
 		ImGuiPlus.Heading(Strings.ConfigWindowSectionLabelFullText);
-		DrawParagraphSpacing();
+		ImGuiPlus.ParagraphSpacing();
 		DrawTextInput();
 		DrawTemplatePreview();
 		ImGui.NewLine();
 		DrawTemplateDescription();
+	}
+
+	private void DrawAdvancedTab() {
+		ImGuiPlus.Heading("ADVANCED SETTINGS");
+		ImGuiPlus.ParagraphSpacing();
+		DrawConfigTextInput(nameof(Configuration.DiscordWebhook), ref _conf.DiscordWebhook);
+		DrawConfigCheckboxInput(nameof(Configuration.DiscordShowButton), ref _conf.DiscordShowButton);
+		DrawConfigCheckboxInput(nameof(Configuration.DiscordSkipConfirmation), ref _conf.DiscordSkipConfirmation);
+		DrawConfigCheckboxInput(nameof(Configuration.DiscordEnableGenAltClick), ref _conf.DiscordEnableGenAltClick);
 	}
 
 	private void DrawTweaksTab() {
@@ -123,14 +134,14 @@ public class ConfigWindow : Window, IDisposable {
 
 	private void DrawTweaksTrackerConfigs() {
 		ImGuiPlus.Heading("TRACKERS");
-		DrawParagraphSpacing();
+		ImGuiPlus.ParagraphSpacing();
 
 		ImGui.TextWrapped("reconfigure various internal values associated with the different trackers.");
-		DrawParagraphSpacing();
+		ImGuiPlus.ParagraphSpacing();
 		ImGui.TextWrapped(
 			"NOTE: when scout helper updates one of these values in a new version, those new values will override any customizations you have here."
 		);
-		DrawParagraphSpacing();
+		ImGuiPlus.ParagraphSpacing();
 
 		if (ImGui.Button("RESET ALL")) {
 			_conf.BearApiBaseUrl = DefaultConf.BearApiBaseUrl;
@@ -169,9 +180,17 @@ public class ConfigWindow : Window, IDisposable {
 		}
 	}
 
+	private static void DrawConfigCheckboxInput(string configName, ref bool configRef) {
+		DrawConfigInput(configName, ref configRef, (ref v) => ImGui.Checkbox(configName, ref v));
+	}
+
 	private static void DrawConfigTextInput(string configName, ref string configRef) {
-		var defaultValue = (string)typeof(Configuration).GetField(configName)!.GetValue(DefaultConf)!;
-		ImGui.BeginDisabled(defaultValue == configRef);
+		DrawConfigInput(configName, ref configRef, (ref v) => ImGui.InputText(configName, ref v, 256));
+	}
+
+	private static void DrawConfigInput<T>(string configName, ref T configRef, RefAction<T> inputDrawAction) {
+		var defaultValue = (T)typeof(Configuration).GetField(configName)!.GetValue(DefaultConf)!;
+		ImGui.BeginDisabled(defaultValue.Equals(configRef));
 		if (ImGuiComponents.IconButton(FontAwesomeIcon.Undo)) {
 			configRef = defaultValue;
 		}
@@ -179,24 +198,23 @@ public class ConfigWindow : Window, IDisposable {
 		if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
 			ImGuiPlus.CreateTooltip($"reset to default:\n{defaultValue}", 20);
 		ImGui.SameLine();
-		ImGui.InputText(configName, ref configRef, 256);
+		inputDrawAction(ref configRef);
 	}
 
 	private void DrawTweaksInstances() {
 		ImGuiPlus.Heading(Strings.ConfigWindowTweaksSectionLabelInstances);
-		DrawParagraphSpacing();
+		ImGuiPlus.ParagraphSpacing();
 
 		ImGui.TextWrapped(Strings.ConfigWindowTweaksInstanceDescription);
-		DrawParagraphSpacing();
+		ImGuiPlus.ParagraphSpacing();
 		ImGui.TextWrapped(Strings.ConfigWindowTweaksInstanceDescriptionNote);
-		DrawParagraphSpacing();
+		ImGuiPlus.ParagraphSpacing();
 
 		if (ImGui.Button(Strings.ConfigWindowTweaksInstanceResetButton)) {
 			GetEnumValues<Territory>()
-				.SelectResults(
-					territory => _territoryManager
-						.GetTerritoryId(territory.Name())
-						.Map(territoryId => (territoryId, territory.DefaultInstances()))
+				.SelectResults(territory => _territoryManager
+					.GetTerritoryId(territory.Name())
+					.Map(territoryId => (territoryId, territory.DefaultInstances()))
 				)
 				.ForEachError(error => _log.Debug(error))
 				.Value
@@ -212,8 +230,7 @@ public class ConfigWindow : Window, IDisposable {
 		var inputSize = (textSize + 2 * (buttonsSize + spacing)).X;
 		(Enum.GetValuesAsUnderlyingType<Patch>() as Patch[])!
 			.OrderDescending()
-			.ForEach(
-				patch => {
+			.ForEach(patch => {
 					if (ImGui.TreeNode(patch.ToString())) {
 						ImGui.PushItemWidth(inputSize);
 						DrawPatchInstanceInputs(patch);
@@ -229,19 +246,17 @@ public class ConfigWindow : Window, IDisposable {
 		var stepSizePointer = (IntPtr)Unsafe.AsPointer(ref stepSize);
 		patch
 			.HuntMaps()
-			.ForEach(
-				map => _territoryManager
-					.FindTerritoryId(map.Name())
-					.Select(
-						mapId => ImGui.InputScalar<uint>(
-							" " + _territoryManager.GetTerritoryName(mapId).Value,
-							ImGuiDataType.U8,
-							_conf.Instances.GetValuePointer(mapId),
-							in stepSize,
-							0U,
-							"%d"
-						)
+			.ForEach(map => _territoryManager
+				.FindTerritoryId(map.Name())
+				.Select(mapId => ImGui.InputScalar<uint>(
+						" " + _territoryManager.GetTerritoryName(mapId).Value,
+						ImGuiDataType.U8,
+						_conf.Instances.GetValuePointer(mapId),
+						in stepSize,
+						0U,
+						"%d"
 					)
+				)
 			);
 	}
 
@@ -273,16 +288,12 @@ public class ConfigWindow : Window, IDisposable {
 
 	private static void DrawTemplateDescription() {
 		ImGui.Text(Strings.ConfigWindowDescriptionLabel);
-		DrawParagraphSpacing();
+		ImGuiPlus.ParagraphSpacing();
 		ImGui.TextWrapped(Strings.ConfigWindowTemplateDesc);
-		DrawParagraphSpacing();
+		ImGuiPlus.ParagraphSpacing();
 		ImGui.Indent();
 		ImGui.TextWrapped(Strings.ConfigWindowTemplateVariables);
 		ImGui.Unindent();
-	}
-
-	private static void DrawParagraphSpacing() {
-		ImGui.Dummy(V2(0, 0.50f * ImGui.GetFontSize()));
 	}
 
 	private string ComputePreviewFullText() => FormatTemplate(

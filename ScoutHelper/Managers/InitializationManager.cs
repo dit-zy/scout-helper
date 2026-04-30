@@ -1,5 +1,6 @@
 ﻿using System.Linq;
 using Dalamud.Plugin.Services;
+using DitzyExtensions.Collection;
 using ScoutHelper.Config;
 using XIVHuntUtils;
 using XIVHuntUtils.Managers;
@@ -47,10 +48,22 @@ public class InitializationManager {
 			.Where(map => patchUpdateNotYetApplied || !_conf.Instances.ContainsKey(map.territoryId))
 			.UseToUpdate(_conf.Instances);
 
-		if (patchUpdateNotYetApplied) _conf.LatestPatchInstances = HuntConstants.LatestPatchIncreasedInstances.Instances.ToArray();
+		if (patchUpdateNotYetApplied)
+			_conf.LatestPatchInstances = HuntConstants.LatestPatchIncreasedInstances.Instances.ToArray();
 		_conf.Save();
 	}
 
 	private void InitializeTerritoryInstances() =>
-		TerritoryExtensions.SetTerritoryInstances(_conf.Instances, _territoryManager.GetTerritoryIds());
+		TerritoryExtensions.SetTerritoryInstances(
+			_conf.Instances,
+			_territoryManager
+				.GetTerritoryIds()
+				.Join(
+					_territoryManager.GetMapIds(),
+					territory => territory.territory,
+					map => map.territory,
+					(territory, map) =>
+						(territory.territory, (territory.territoryId, map.mapId))
+				)
+		);
 }

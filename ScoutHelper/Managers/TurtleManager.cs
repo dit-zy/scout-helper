@@ -223,6 +223,7 @@ public partial class TurtleManager : IDisposable {
 	}
 
 	public async Task<Result<TurtleLinkData, string>> GenerateTurtleLink(
+		string worldName,
 		IList<TrainMob> trainMobs,
 		bool allowEmpty = false
 	) {
@@ -239,7 +240,7 @@ public partial class TurtleManager : IDisposable {
 
 		return await HttpUtils.DoRequest<TurtleTrainRequest, TurtleTrainResponse, TurtleLinkData>(
 				_log,
-				TurtleTrainRequest.CreateRequest(spawnPoints),
+				TurtleTrainRequest.CreateRequest(worldName, spawnPoints),
 				(content) => _httpClientGenerator.Client.PostAsync(_conf.TurtleApiTrainPath, content),
 				trainResponse => TurtleLinkData.From(trainResponse, highestPatch)
 			)
