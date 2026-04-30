@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -6,8 +6,6 @@ using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using DitzyExtensions.Functional;
-using Dalamud.Bindings.ImGui;
-using OtterGui.Widgets;
 
 namespace ScoutHelper.Windows;
 
@@ -262,10 +260,84 @@ public static class ImGuiPlus {
 		using var scopedColor1 = ImRaii.PushColor(ImGuiCol.Button, buttonColor);
 		using var scopedColor2 = ImRaii.PushColor(ImGuiCol.ButtonHovered, buttonColorHovered);
 
-		var pressed = ToggleButton.ButtonEx(label, size, ImGuiButtonFlags.MouseButtonDefault, imDrawFlags);
+		var pressed = ButtonEx(label, label, size, imDrawFlags);
 
-		if (pressed) selection = buttonIndex;
+		if (pressed.IsClicked) selection = buttonIndex;
 
-		return pressed;
+		return pressed.IsClicked;
+	}
+
+	public static ButtonState ButtonEx(
+		string strId,
+		string label,
+		Vector2 size,
+		ImDrawFlags corners = ImDrawFlags.RoundCornersAll,
+		int buttonMask = (int)ImGuiButtonFlags.MouseButtonDefault
+	) =>
+		ButtonEx(
+			strId,
+			size,
+			corners,
+			buttonMask,
+			bbox => {
+				var textSize = ImGui.CalcTextSize(label);
+				ImGuiP.RenderTextClipped(bbox.Min, bbox.Max, label, textSize, ImGui.GetStyle().ButtonTextAlign, bbox);
+			}
+		);
+
+	public static ButtonState ButtonEx(
+		string strId,
+		Vector2 size,
+		ImDrawFlags corners,
+		int buttonMask,
+		Action<ImRect> contentAction
+	) {
+		var window = ImGuiP.GetCurrentWindow();
+		if (window.SkipItems)
+			return ButtonState.None;
+
+		var id = ImGui.GetID(strId);
+		var style = ImGui.GetStyle();
+		var screenPos = window.DC.CursorPos;
+		var boundingBox = new ImRect(screenPos, screenPos + size);
+		var contentArea = new ImRect(boundingBox.Min + style.FramePadding, boundingBox.Max - style.FramePadding);
+
+		ImGuiP.ItemSize(boundingBox);
+		if (!ImGuiP.ItemAdd(boundingBox, id))
+			return ButtonState.None;
+
+		var clicked = 0;
+		var hovered = false;
+		var held = 0;
+
+		Behavior(ImGuiButtonFlags.MouseButtonLeft);
+		Behavior(ImGuiButtonFlags.MouseButtonMiddle);
+		Behavior(ImGuiButtonFlags.MouseButtonRight);
+
+		var col = ImGui.GetColorU32(held != 0 ? ImGuiCol.ButtonActive : hovered ? ImGuiCol.ButtonHovered : ImGuiCol.Button);
+		ImGui.GetWindowDrawList().AddRectFilled(boundingBox.Min, boundingBox.Max, col, style.FrameRounding, corners);
+
+		contentAction(contentArea);
+
+		return new ButtonState(clicked, hovered, held);
+
+		void Behavior(ImGuiButtonFlags pattern) {
+			if ((buttonMask & (int)pattern) == 0) return;
+			var h = false;
+			var c = ImGuiP.ButtonBehavior(boundingBox, id, ref hovered, ref h, pattern);
+			clicked |= (c ? 1 : 0) * (int)pattern;
+			held |= (h ? 1 : 0) * (int)pattern;
+		}
+	}
+
+	public record ButtonState(int Clicked, bool Hovered, int Held) {
+		public static readonly ButtonState None = new ButtonState(0, false, 0);
+
+		public bool IsClicked => Clicked != 0;
+		public bool IsLeftClicked => (Clicked & (int)ImGuiButtonFlags.MouseButtonLeft) != 0;
+		public bool IsMiddleClicked => (Clicked & (int)ImGuiButtonFlags.MouseButtonMiddle) != 0;
+		public bool IsRightClicked => (Clicked & (int)ImGuiButtonFlags.MouseButtonRight) != 0;
+		public bool IsHovered => Hovered;
+		public bool IsHeld => Held != 0;
 	}
 }

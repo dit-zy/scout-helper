@@ -11,8 +11,6 @@ using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
 using Dalamud.Utility.Numerics;
 using DitzyExtensions.Functional;
-using Dalamud.Bindings.ImGui;
-using OtterGui.Widgets;
 using ScoutHelper.Config;
 using ScoutHelper.Localization;
 using ScoutHelper.Managers;
@@ -379,16 +377,15 @@ public class MainWindow : Window, IDisposable {
 			: *ImGui.GetStyleColorVec4(ImGuiCol.Button);
 		var turtleCollabPressed = ImGuiPlus
 			.WithStyle(ImGuiCol.Button, collabColor)
-			.Do(
-				() => ToggleButton.ButtonEx(
+			.Do(() => ImGuiPlus.ButtonEx(
+					"turtle collab button",
 					Strings.TurtleCollabButton,
 					turtCollabButtonSize,
-					ImGuiButtonFlags.MouseButtonDefault,
 					ImDrawFlags.RoundCornersRight
 				)
 			);
 		if (ImGui.IsItemHovered()) ImGuiPlus.CreateTooltip(Strings.TurtleCollabButtonTooltip);
-		if (turtleCollabPressed) ImGui.OpenPopup("turtle collab popup");
+		if (turtleCollabPressed.IsClicked) ImGui.OpenPopup("turtle collab popup");
 	}
 
 	private void DrawTurtleCollabPopup() {

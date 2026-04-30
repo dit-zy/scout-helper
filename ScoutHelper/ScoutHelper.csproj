@@ -14,9 +14,7 @@
 
 		<PackageReference Include="CSharpFunctionalExtensions" Version="3.6.0"/>
 		<PackageReference Include="DitzyExtensions" Version="3.2.0"/>
-		<PackageReference Include="XIVHuntUtils" Version="1.6.2" />
-
-		<ProjectReference Include="..\OtterGui\OtterGui.csproj"/>
+		<PackageReference Include="XIVHuntUtils" Version="1.6.3-SNAPSHOT-1" />
 	</ItemGroup>
 
 	<ItemGroup>
