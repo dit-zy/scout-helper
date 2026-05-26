@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using CSharpFunctionalExtensions;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using Dalamud.Interface.Colors;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
@@ -534,8 +535,15 @@ public class MainWindow : Window, IDisposable {
 	}
 
 	private void DrawDiscordVerifyPopup() {
-		using var popupOpen = ImRaii.PopupModal("discord_verify", ImGuiWindowFlags.AlwaysAutoResize);
+		using var popupOpen = ImRaii.PopupModal(
+			"discord_verify",
+			ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove
+		);
 		if (!popupOpen) return;
+
+		var winSize = ImGui.GetWindowSize();
+		var screenSize = ImGui.GetMainViewport().Size;
+		ImGui.SetWindowPos((screenSize - winSize) * .5f, ImGuiCond.Always);
 
 		var style = ImGui.GetStyle();
 		var postText = _discordManager.GetPostText(_latestGeneratedText);
@@ -562,14 +570,33 @@ public class MainWindow : Window, IDisposable {
 		ImGui.TextWrapped(promptText);
 
 		ImGuiHelpers.CenterCursorFor(buttonsWidth);
-		if (ImGui.Button("NO", buttonSize)) {
-			ImGui.CloseCurrentPopup();
-		}
+		ImGuiPlus.WithStyle(
+			[
+				(ImGuiCol.Button, ImGuiColors.ErrorForeground),
+				(ImGuiCol.ButtonHovered, ImGuiColors.ErrorForeground),
+				(ImGuiCol.ButtonActive, ImGuiColors.ErrorBackground),
+			]
+		).Do(() => {
+				if (ImGui.Button("NO", buttonSize)) {
+					ImGui.CloseCurrentPopup();
+				}
+			}
+		);
+
 		ImGui.SameLine();
-		if (ImGui.Button("YES", buttonSize)) {
-			_ = PostToDiscord(_latestGeneratedText);
-			ImGui.CloseCurrentPopup();
-		}
+		ImGuiPlus.WithStyle(
+			[
+				(ImGuiCol.Button, ImGuiColors.SuccessForeground),
+				(ImGuiCol.ButtonHovered, ImGuiColors.SuccessForeground),
+				(ImGuiCol.ButtonActive, ImGuiColors.SuccessBackground),
+			]
+		).Do(() => {
+				if (ImGui.Button("YES", buttonSize)) {
+					_ = PostToDiscord(_latestGeneratedText);
+					ImGui.CloseCurrentPopup();
+				}
+			}
+		);
 	}
 
 	private (bool clicked, bool hovered, bool held) DrawDiscordButton(string strId) {
