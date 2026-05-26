@@ -9,6 +9,10 @@
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 
+	<PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+		<DefineConstants>DEBUG</DefineConstants>
+	</PropertyGroup>
+
 	<ItemGroup Label="dependencies">
 		<PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.1"/>
 

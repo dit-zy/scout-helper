@@ -45,6 +45,23 @@ public static partial class Utils {
 		string worldName,
 		Patch highestPatch,
 		string link
+	) =>
+		FormatTemplate(
+			textTemplate,
+			trainList.Count,
+			tracker,
+			worldName,
+			highestPatch,
+			link
+		);
+
+	public static string FormatTemplate(
+		string textTemplate,
+		int numMobs,
+		string tracker,
+		string worldName,
+		Patch highestPatch,
+		string link
 	) {
 		var matches = TemplateParseRegex().Matches(textTemplate);
 
@@ -53,7 +70,7 @@ public static partial class Utils {
 		}
 
 		var variables = new Dictionary<string, string>() {
-			{ "#", trainList.Count.ToString() },
+			{ "#", numMobs.ToString() },
 			{ "#max", highestPatch.MaxMarks().ToString() },
 			{ "link", link },
 			{ "patch", highestPatch.ToString() },

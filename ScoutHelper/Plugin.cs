@@ -30,6 +30,11 @@ public sealed class Plugin : IDalamudPlugin {
 	private readonly MainWindow _mainWindow;
 	private readonly Action _dispose;
 
+#if DEBUG
+	public static Plugin Instance { get; private set; } = null!;
+	public static IPluginLog Log => Instance._log;
+#endif
+
 	public Plugin(
 		IFramework framework,
 		IDalamudPluginInterface pluginInterface,
@@ -43,6 +48,10 @@ public sealed class Plugin : IDalamudPlugin {
 		ITextureProvider textureProvider
 	) {
 		_log = log;
+
+#if DEBUG
+		Instance = this;
+#endif
 
 		var conf = pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
 		conf.Initialize(_log, pluginInterface);
@@ -91,9 +100,8 @@ public sealed class Plugin : IDalamudPlugin {
 		_windowSystem.AddWindow(_configWindow);
 		_windowSystem.AddWindow(_mainWindow);
 
-		CommandNames.ForEach(
-			commandName =>
-				commandManager.AddHandler(commandName, new CommandInfo(OnCommand) { HelpMessage = "Opens the main window." })
+		CommandNames.ForEach(commandName =>
+			commandManager.AddHandler(commandName, new CommandInfo(OnCommand) { HelpMessage = "Opens the main window." })
 		);
 
 		pluginInterface.UiBuilder.Draw += DrawUi;

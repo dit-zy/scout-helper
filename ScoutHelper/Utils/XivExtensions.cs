@@ -34,7 +34,7 @@ public static partial class XivExtensions {
 			dataFilename
 		);
 
-	public static void TaggedPrint(this IChatGui chatGui, string message) =>
+	public static void TaggedPrint(this IChatGui chatGui, string message) {
 		chatGui.Print(
 			new XivChatEntry {
 				Type = XivChatType.Echo,
@@ -42,8 +42,18 @@ public static partial class XivExtensions {
 			}
 		);
 
-	public static void TaggedPrintError(this IChatGui chatGui, string message) =>
+#if DEBUG
+		Plugin.Log.Debug($"chat message: {message}");
+#endif
+	}
+
+	public static void TaggedPrintError(this IChatGui chatGui, string message) {
 		chatGui.PrintError(message, Plugin.Name);
+
+#if DEBUG
+		Plugin.Log.Debug($"chat error message: {message}");
+#endif
+	}
 
 	public static Maybe<TrainMob> FindMob(this IEnumerable<TrainMob> mobList, uint mobId, uint? instance = null) =>
 		Maybe.From(mobList.FirstOrDefault(mob => mob.MobId == mobId && mob.Instance == instance));

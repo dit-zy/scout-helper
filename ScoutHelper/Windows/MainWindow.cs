@@ -12,6 +12,7 @@ using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
 using Dalamud.Utility.Numerics;
+using DitzyExtensions.Collection;
 using DitzyExtensions.Functional;
 using ScoutHelper.Config;
 using ScoutHelper.Localization;
@@ -151,7 +152,7 @@ public class MainWindow : Window, IDisposable {
 
 		_notices = Constants.Notices;
 
-		_noticeFrameBorderSize = new Lazy<float>(() => ImGuiHelpers.GlobalScaleSafe * (NoticeHasBorder ? 1 : 0));
+		_noticeFrameBorderSize = new Lazy<float>(() => ImGuiHelpers.GlobalScale * (NoticeHasBorder ? 1 : 0));
 		_noticeFrameWrap = new Lazy<float>(() => new[] {
 				ButtonSize.X,
 				-2 * ImGui.GetStyle().FramePadding.X,
@@ -390,7 +391,11 @@ public class MainWindow : Window, IDisposable {
 		);
 		if (buttonState.gen) {
 			if (_turtleManager.IsTurtleCollabbing) {
-				PushLatestMobsToTurtle();
+				if (_huntHelperManager.Available) {
+					PushLatestMobsToTurtle();
+				}
+				_chat.TaggedPrint("Getting Turtle session info...");
+				GenerateLinkForTurtleCollab(buttonState.disc);
 			} else {
 				_chat.TaggedPrint("Generating Turtle link...");
 				GenerateLinkAsync(
@@ -627,7 +632,6 @@ public class MainWindow : Window, IDisposable {
 	}
 
 	private void PushLatestMobsToTurtle() {
-		// _chat.TaggedPrint($"Contributing marks to turtle session: {_collabLink}");
 		GetTrainMobs(out _)
 			.Map(train => {
 					var trainSet = train.ToHashSet();
@@ -658,6 +662,32 @@ public class MainWindow : Window, IDisposable {
 					if (task.IsCompletedSuccessfully) return;
 					_log.Error(task.Exception, "uncaught exception when updating turtle session.");
 				}
+			);
+	}
+
+	private void GenerateLinkForTurtleCollab(bool postToDiscord) {
+		_turtleManager
+			.GetCollabSessionInfo()
+			.Then(result => result
+				.Match(
+					info => {
+						var mobsByExpansion = info.MobCounts.MobsByExpansion;
+						var sessionMobs =
+							mobsByExpansion.IsEmpty()
+								? (Patch.DT, 0)
+								: mobsByExpansion
+									.SelectEntries((k, v) => (patch: k.AsPatch(), count: v))
+									.MaxBy(entry => entry.patch);
+						CopyLink(
+							(int)sessionMobs.count,
+							"turtle",
+							sessionMobs.patch,
+							info.ReadonlyUrl,
+							postToDiscord
+						);
+					},
+					_ => _chat.TaggedPrintError("failed to retrieve info about the current turtle session.")
+				)
 			);
 	}
 
@@ -698,8 +728,17 @@ public class MainWindow : Window, IDisposable {
 		return result;
 	}
 
-	private async void CopyLink(
+	private void CopyLink(
 		IList<TrainMob> trainList,
+		string tracker,
+		Patch highestPatch,
+		string link,
+		bool postToDiscord
+	) =>
+		CopyLink(trainList.Count, tracker, highestPatch, link, postToDiscord);
+
+	private async void CopyLink(
+		int numMobs,
 		string tracker,
 		Patch highestPatch,
 		string link,
@@ -708,7 +747,7 @@ public class MainWindow : Window, IDisposable {
 		if (_isCopyModeFullText) {
 			var fullText = await _framework.RunOnFrameworkThread(() => FormatTemplate(
 					_conf.CopyTemplate,
-					trainList,
+					numMobs,
 					tracker,
 					_playerState.WorldName(),
 					highestPatch,
@@ -724,7 +763,6 @@ public class MainWindow : Window, IDisposable {
 			_latestGeneratedText = link;
 		}
 
-		// if (postToDiscord) _ = PostToDiscord(_latestGeneratedText);
 		_postToDiscord = postToDiscord;
 	}
 

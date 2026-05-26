@@ -37,8 +37,13 @@ public partial class TurtleManager : IDisposable {
 	private readonly IMobManager _mobManager;
 	private readonly HttpClientGenerator _httpClientGenerator;
 
+	#if DEBUG
+	public MobDict MobIdToTurtleId { get; }
+	public TerritoryDict TerritoryIdToTurtleData { get; }
+	#else
 	private MobDict MobIdToTurtleId { get; }
 	private TerritoryDict TerritoryIdToTurtleData { get; }
+	#endif
 
 	private string _currentCollabSession = "";
 	private string _currentCollabPassword = "";
@@ -187,6 +192,18 @@ public partial class TurtleManager : IDisposable {
 			);
 
 		return httpResult.IsSuccess ? Success : TurtleHttpStatus.HttpError;
+	}
+
+	public async Task<Result<TurtleCollabSessionInfo, string>> GetCollabSessionInfo() {
+		var httpResult = await
+			HttpUtils.DoRequest<TurtleCollabSessionInfo>(
+				_log,
+				() => _httpClientGenerator.Client.GetAsync(
+					string.Format(_conf.TurtleApiSingleTrainPath, _currentCollabSession)
+				)
+			).HandleHttpError(_log, "getting the collab session info");
+
+		return httpResult;
 	}
 
 	public async Task<TurtleHttpStatus> UpdateCurrentSession(IList<TrainMob> train) {

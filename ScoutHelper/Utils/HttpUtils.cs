@@ -16,6 +16,62 @@ public static class HttpUtils {
 		NullValueHandling = NullValueHandling.Ignore,
 	};
 
+	public static Task<Result<U, HttpError>> DoRequest<U>(
+		IPluginLog log,
+		Func<Task<HttpResponseMessage>> requestAction
+	) =>
+		DoRequest<U, U>(log, requestAction, response => response);
+
+	public static Task<Result<R, HttpError>> DoRequest<U, R>(
+		IPluginLog log,
+		Func<Task<HttpResponseMessage>> requestAction,
+		Func<U, R> responseTransform
+	) =>
+		DoRequest(log, requestAction)
+			.Then(
+				result => result.Bind<string, R, HttpError>(
+					responseJson => Utils.Try(
+						() => responseTransform(JsonConvert.DeserializeObject<U>(responseJson)!),
+						e => new HttpError(HttpErrorType.Unknown, e)
+					)
+				)
+			);
+
+	public static async Task<Result<string, HttpError>> DoRequest(
+		IPluginLog log,
+		Func<Task<HttpResponseMessage>> requestAction
+	) {
+		try {
+			var response = await requestAction();
+			log.Debug(
+				"Request: {0:l}\n\nResponse: {1:l}",
+				response.RequestMessage!.ToString(),
+				response.ToString()
+			);
+
+			response.EnsureSuccessStatusCode();
+
+			var responseJson = await response.Content.ReadAsStringAsync();
+			log.Debug("Response body: {0:l}", responseJson);
+			return responseJson;
+		} catch (TimeoutException) {
+			return new HttpError(HttpErrorType.Timeout);
+		} catch (OperationCanceledException) {
+			return new HttpError(HttpErrorType.Canceled);
+		} catch (HttpRequestException e) {
+			return new HttpError(HttpErrorType.HttpException, e);
+		} catch (Exception e) {
+			return new HttpError(HttpErrorType.Unknown, e);
+		}
+	}
+
+	public static Task<Result<U, HttpError>> DoRequest<T, U>(
+		IPluginLog log,
+		T requestObject,
+		Func<HttpContent, Task<HttpResponseMessage>> requestAction
+	) =>
+		DoRequest<T, U, U>(log, requestObject, requestAction, response => response);
+
 	public static Task<Result<R, HttpError>> DoRequest<T, U, R>(
 		IPluginLog log,
 		T requestObject,

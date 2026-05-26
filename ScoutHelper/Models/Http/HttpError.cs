@@ -23,6 +23,19 @@ public static class HttpErrorExtensions {
 	public static Task<Result<T, string>> HandleHttpError<T>(
 		this Task<Result<T, HttpError>> apiOperation,
 		IPluginLog log,
+		string operationDescription
+	) =>
+		apiOperation.HandleHttpError(
+			log,
+				$"timed out while {operationDescription}.",
+				$"operation canceled while {operationDescription}.",
+				$"http exception while {operationDescription}.",
+				$"unknown exception while {operationDescription}."
+		);
+
+	public static Task<Result<T, string>> HandleHttpError<T>(
+		this Task<Result<T, HttpError>> apiOperation,
+		IPluginLog log,
 		string timeoutMsg,
 		string cancelMsg,
 		string httpExceptionMsg,

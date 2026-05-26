@@ -44,7 +44,7 @@ public class DiscordManager {
 
 	public string GetPostText(string text) {
 		var charName = _playerState.CharacterName;
-		var homeWorld = _playerState.HomeWorld.Value.Name.ToString();
+		var homeWorld = _playerState.HomeWorld.ValueNullable?.Name.ToString() ?? "Unknown World";
 		return $"{text} (scout: [{homeWorld}] {charName})";
 	}
 

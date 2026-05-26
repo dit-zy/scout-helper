@@ -5,13 +5,13 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using CSharpFunctionalExtensions;
+using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
 using DitzyExtensions.Functional;
-using Dalamud.Bindings.ImGui;
 using ScoutHelper.Config;
 using ScoutHelper.Localization;
 using ScoutHelper.Utils;
@@ -20,6 +20,11 @@ using XIVHuntUtils.Models;
 using static DitzyExtensions.MathUtils;
 using static ScoutHelper.Utils.Utils;
 using TrainMob = ScoutHelper.Models.TrainMob;
+
+#if DEBUG
+using DitzyExtensions.Collection;
+using ScoutHelper.Managers;
+#endif
 
 namespace ScoutHelper.Windows;
 
@@ -40,6 +45,9 @@ public class ConfigWindow : Window, IDisposable {
 	private readonly IPlayerState _playerState;
 	private readonly Configuration _conf;
 	private readonly ITerritoryManager _territoryManager;
+#if DEBUG
+	private readonly TurtleManager _turtleManager;
+#endif
 
 	private string _fullTextTemplate;
 	private string _previewFullText = string.Empty;
@@ -49,12 +57,20 @@ public class ConfigWindow : Window, IDisposable {
 		IPluginLog log,
 		IPlayerState playerState,
 		Configuration conf,
+#if DEBUG
+		ITerritoryManager territoryManager,
+		TurtleManager turtleManager
+#else
 		ITerritoryManager territoryManager
+#endif
 	) : base(Strings.ConfigWindowTitle) {
 		_log = log;
 		_playerState = playerState;
 		_conf = conf;
 		_territoryManager = territoryManager;
+#if DEBUG
+		_turtleManager = turtleManager;
+#endif
 
 		_fullTextTemplate = _conf.CopyTemplate;
 
@@ -124,7 +140,48 @@ public class ConfigWindow : Window, IDisposable {
 		DrawConfigCheckboxInput(nameof(Configuration.DiscordShowButton), ref _conf.DiscordShowButton);
 		DrawConfigCheckboxInput(nameof(Configuration.DiscordSkipConfirmation), ref _conf.DiscordSkipConfirmation);
 		DrawConfigCheckboxInput(nameof(Configuration.DiscordEnableGenAltClick), ref _conf.DiscordEnableGenAltClick);
+
+#if DEBUG
+		ImGuiPlus.Separator();
+		if (ImGui.Button("Gen Test Scouts")) {
+			SubmitTurtleTestScouts();
+		}
+#endif
 	}
+
+#if DEBUG
+	private void SubmitTurtleTestScouts() {
+		var mobIds = _turtleManager
+			.MobIdToTurtleId
+			.SelectEntries((mobId, turtData) => ((int)turtData.turtleMobId, mobId))
+			.AsDict();
+		var territoryIds = _turtleManager
+			.TerritoryIdToTurtleData
+			.SelectEntries((territoryId, turtData) => ((int)turtData.TurtleId, territoryId))
+			.AsDict();
+
+		_turtleManager.UpdateCurrentSession(
+			new[] {
+					(234, 1187, V2(28, 23)),
+					(235, 1187, V2(8, 25)),
+					(244, 1188, V2(9, 8)),
+					(245, 1188, V2(20, 28)),
+					(254, 1189, V2(21, 28)),
+					(255, 1189, V2(32, 16)),
+				}.SelectEntries((mobId, territoryId, pos) =>
+					new TrainMob("", mobIds[mobId], territoryIds[territoryId], 0, null, pos, false, DateTime.Now)
+				)
+				.AsList()
+		).ContinueWith(t => {
+				if (t is { IsCompletedSuccessfully: true, Result: TurtleHttpStatus.Success }) {
+					_log.Debug("test scouts submitted");
+				} else {
+					_log.Debug("failed to submit test scouts");
+				}
+			}
+		);
+	}
+#endif
 
 	private void DrawTweaksTab() {
 		DrawTweaksTrackerConfigs();
@@ -262,7 +319,7 @@ public class ConfigWindow : Window, IDisposable {
 
 	private void DrawTextInput() {
 		var textWasEdited = ImGui.InputTextMultiline(
-			string.Empty,
+			"##template input",
 			ref _fullTextTemplate,
 			255,
 			ImGui.GetContentRegionAvail() with { Y = ImGui.GetFontSize() * 4.75f }

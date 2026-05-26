@@ -307,9 +307,12 @@ public static class ImGuiPlus {
 		var hovered = false;
 		var held = 0;
 
-		Behavior(ImGuiButtonFlags.MouseButtonLeft);
-		Behavior(ImGuiButtonFlags.MouseButtonMiddle);
-		Behavior(ImGuiButtonFlags.MouseButtonRight);
+		var h = false;
+		var c = ImGuiP.ButtonBehavior(boundingBox, id, ref hovered, ref h, ImGuiButtonFlags.MouseButtonMask);
+
+		CheckButton(ImGuiButtonFlags.MouseButtonLeft, ImGuiMouseButton.Left);
+		CheckButton(ImGuiButtonFlags.MouseButtonMiddle, ImGuiMouseButton.Middle);
+		CheckButton(ImGuiButtonFlags.MouseButtonRight, ImGuiMouseButton.Right);
 
 		var col = ImGui.GetColorU32(held != 0 ? ImGuiCol.ButtonActive : hovered ? ImGuiCol.ButtonHovered : ImGuiCol.Button);
 		ImGui.GetWindowDrawList().AddRectFilled(boundingBox.Min, boundingBox.Max, col, style.FrameRounding, corners);
@@ -318,12 +321,9 @@ public static class ImGuiPlus {
 
 		return new ButtonState(clicked, hovered, held);
 
-		void Behavior(ImGuiButtonFlags pattern) {
-			if ((buttonMask & (int)pattern) == 0) return;
-			var h = false;
-			var c = ImGuiP.ButtonBehavior(boundingBox, id, ref hovered, ref h, pattern);
-			clicked |= (c ? 1 : 0) * (int)pattern;
-			held |= (h ? 1 : 0) * (int)pattern;
+		void CheckButton(ImGuiButtonFlags pattern, ImGuiMouseButton button) {
+			held |= buttonMask & ((h ? 1 : 0) * (int)pattern * (ImGui.IsMouseDown(button) ? 1 : 0));
+			clicked |= buttonMask & ((c ? 1 : 0) * (int)pattern * (ImGui.IsMouseReleased(button) ? 1 : 0));
 		}
 	}
 
