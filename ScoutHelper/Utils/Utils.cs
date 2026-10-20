@@ -5,6 +5,7 @@ using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using CSharpFunctionalExtensions;
+using DitzyExtensions.Collection;
 using Lumina.Text;
 using Lumina.Text.ReadOnly;
 using Newtonsoft.Json;

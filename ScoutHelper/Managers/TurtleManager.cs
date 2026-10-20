@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using CSharpFunctionalExtensions;
 using Dalamud.Plugin.Services;
 using Dalamud.Utility;
+using DitzyExtensions.Collection;
 using DitzyExtensions.Functional;
 using Newtonsoft.Json;
 using ScoutHelper.Config;
@@ -289,7 +290,7 @@ public partial class TurtleManager : IDisposable {
 			.Select(territoryData => territoryData
 				.SpawnPoints
 				.AsPairs()
-				.MinBy(spawnPoint => (spawnPoint.val - mob.Position).LengthSquared())
+				.MinBy(spawnPoint => (spawnPoint.value - mob.Position).LengthSquared())
 				.key
 			);
 
@@ -319,10 +320,10 @@ public partial class TurtleManager : IDisposable {
 		return (
 			mobIds
 				.SelectMany(mobDict => mobDict.AsPairs())
-				.ToDict(),
+				.AsDict(),
 			territories
 				.SelectMany(territoryDict => territoryDict.AsPairs())
-				.ToDict()
+				.AsDict()
 		);
 	}
 
@@ -343,7 +344,7 @@ public partial class TurtleManager : IDisposable {
 				.GetMobId(patchMob.Key)
 				.Map(mobId => (mobId, (patch, patchMob.Value)))
 			)
-			.WithValue(mobs => mobs.ToDict());
+			.WithValue(mobs => mobs.AsDict());
 
 		var parsedTerritories = patchData
 			.Value
@@ -358,13 +359,13 @@ public partial class TurtleManager : IDisposable {
 							.Select(pointData =>
 								(pointData.Key, V2(pointData.Value.X.AsFloat(), pointData.Value.Y.AsFloat()))
 							)
-							.ToDict();
+							.AsDict();
 
 						return (territoryId, new TurtleMapData(mapData.Value.Id, points));
 					}
 				)
 			)
-			.WithValue(territoriesAsPairs => territoriesAsPairs.ToDict());
+			.WithValue(territoriesAsPairs => territoriesAsPairs.AsDict());
 
 		return parsedMobs.JoinWith(parsedTerritories, (mobs, territories) => (mobs, territories));
 	}

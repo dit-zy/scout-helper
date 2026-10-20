@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using CSharpFunctionalExtensions;
 using Dalamud.Plugin.Services;
+using DitzyExtensions.Collection;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using ScoutHelper.Config;

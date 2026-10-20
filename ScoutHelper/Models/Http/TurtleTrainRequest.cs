@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using DitzyExtensions.Collection;
 using Newtonsoft.Json;
 
 namespace ScoutHelper.Models.Http;
@@ -25,11 +26,10 @@ public record TurtleTrainRequest {
 				.Select(point => (point.mapId.ToString(), point.instance.ToString(), point.pointId, point.mobId))
 				.Select(point => (point.Item1, (point.Item2, new TurtleTrainRequestPointData(point.mobId, point.pointId))))
 				.GroupBy(point => point.Item1)
-				.Select(
-					pointGroup =>
-						(pointGroup.Key.ToString(), pointGroup.Select(point => point.Item2).AsMultiDict())
+				.Select(pointGroup =>
+					(pointGroup.Key.ToString(), pointGroup.Select(point => point.Item2).AsMultiDict().Unwrap())
 				)
-				.ToDict()
+				.AsDict()
 		};
 	}
 }

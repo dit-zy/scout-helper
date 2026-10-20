@@ -271,7 +271,14 @@ public class ConfigWindow : Window, IDisposable {
 			GetEnumValues<Territory>()
 				.SelectResults(territory => _territoryManager
 					.GetTerritoryId(territory.Name())
-					.Map(territoryId => (territoryId, territory.DefaultInstances()))
+					.Map(territoryId => (
+						territoryId,
+						_conf.LatestPatchInstances
+							.Where(instances => instances.Item1.Id() == territoryId)
+							.Select(instances => instances.Item2)
+							.FirstOrDefault(1U)
+						)
+					)
 				)
 				.ForEachError(error => _log.Debug(error))
 				.Value

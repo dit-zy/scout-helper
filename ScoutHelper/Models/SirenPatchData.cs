@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using System.Collections.Immutable;
+using DitzyExtensions.Collection;
 
 namespace ScoutHelper.Models;
 
@@ -8,5 +8,5 @@ public record SirenPatchData(
 	IDictionary<uint, IList<SirenSpawnPoint>> Maps
 ) {
 	public static SirenPatchData From(IEnumerable<SirenMapData> mobOrder, IDictionary<uint, IList<SirenSpawnPoint>> maps) =>
-		new(mobOrder.ToImmutable(), maps);
+		new(mobOrder.AsList(), maps);
 }

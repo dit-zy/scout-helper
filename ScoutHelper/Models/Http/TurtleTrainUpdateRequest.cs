@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Numerics;
 using CSharpFunctionalExtensions;
+using DitzyExtensions.Collection;
 using Newtonsoft.Json;
 
 namespace ScoutHelper.Models.Http;
@@ -9,7 +10,7 @@ namespace ScoutHelper.Models.Http;
 public record struct TurtleTrainUpdateRequest {
 	[JsonProperty("collaborator_password")]
 	public string CollaboratorPassword { get; }
-	
+
 	[JsonProperty("update_user")]
 	public string? UpdateUser { get; }
 

@@ -50,7 +50,7 @@ public class HuntMarkManager : IDisposable {
 
 		_seenMobs
 			.AsPairs()
-			.Where(entry => MobPermanenceDuration < now - entry.val)
+			.Where(entry => MobPermanenceDuration < now - entry.value)
 			.ForEach(entry => _seenMobs.Remove(entry.key));
 
 		foreach (var obj in _objectTable) {

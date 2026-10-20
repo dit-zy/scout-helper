@@ -1,10 +1,14 @@
 ﻿using System.Linq;
+using CSharpFunctionalExtensions;
 using Dalamud.Plugin.Services;
+using DitzyExtensions;
 using DitzyExtensions.Collection;
+using DitzyExtensions.Functional;
 using ScoutHelper.Config;
 using XIVHuntUtils;
 using XIVHuntUtils.Managers;
 using XIVHuntUtils.Models;
+using XIVHuntUtils.Utils;
 using static ScoutHelper.Utils.Utils;
 
 namespace ScoutHelper.Managers;
@@ -33,37 +37,59 @@ public class InitializationManager {
 	}
 
 	public void InitializeNecessaryComponents() {
-		InitializeInstanceMap();
+		InitializeTerritoryIds();
 		InitializeTerritoryInstances();
 	}
 
-	private void InitializeInstanceMap() {
-		var patchUpdateNotYetApplied = !ActualValuesEqualBecauseMicrosoftHasBrainDamage(
-			_conf.LatestPatchInstances,
-			HuntConstants.LatestPatchIncreasedInstances.Instances
-		);
-		_log.Debug("initializing instance map. patch instances updated since last update: {0}", patchUpdateNotYetApplied);
+	private void InitializeTerritoryIds() =>
+		TerritoryExtensions.SetTerritoryIdMaps(_territoryManager);
 
-		_territoryManager.GetDefaultInstancesForIds()
-			.Where(map => patchUpdateNotYetApplied || !_conf.Instances.ContainsKey(map.territoryId))
-			.UseToUpdate(_conf.Instances);
+	private void InitializeTerritoryInstances() {
+		_log.Debug("pulling latest instances from the web...");
 
-		if (patchUpdateNotYetApplied)
-			_conf.LatestPatchInstances = HuntConstants.LatestPatchIncreasedInstances.Instances.ToArray();
-		_conf.Save();
+		XivUtils
+			.WebGetCurrentInstanceNumbers(_log, WebConstants.InstanceCountWebFileUrl)
+			.Then(instances => {
+					var retrievedLatestInstances = instances.AsPairs().ToArray();
+
+					var patchUpdateNotYetApplied = !ActualValuesEqualBecauseMicrosoftHasBrainDamage(
+						_conf.LatestPatchInstances,
+						retrievedLatestInstances
+					);
+					_log.Info("patch instances updated since last update: {0}", patchUpdateNotYetApplied);
+
+					var territoryUpdates = EnumExtensions.GetEnumValues<Territory>()
+						.Select(territory => (territory, 1U))
+						.AsDict()
+						.With(retrievedLatestInstances)
+						.SelectMaybe(entry =>
+							_territoryManager
+								.FindTerritoryId(entry.Key.Name())
+								.Map(territoryId => (territoryId, instances: entry.Value))
+						)
+						.Where(map => patchUpdateNotYetApplied || !_conf.Instances.ContainsKey(map.territoryId))
+						.AsList();
+
+					_territoryManager
+						.GetTerritoryIds()
+						.SelectEntries((_, territoryId) => (territoryId, instances: 1U))
+						.AsDict()
+						.Update(territoryUpdates)
+						.UseToUpdate(_conf.Instances);
+
+					if (patchUpdateNotYetApplied)
+						_conf.LatestPatchInstances = retrievedLatestInstances;
+					_conf.Save();
+
+					TerritoryExtensions.SetTerritoryInstanceMap(_conf.Instances.AsPairs());
+
+					_log.Info("instances updated successfully.");
+				}
+			)
+			.Else(exception => {
+					_log.Error(exception, "Error retrieving instance counts from the web.");
+					return exception;
+				}
+			);
 	}
-
-	private void InitializeTerritoryInstances() =>
-		TerritoryExtensions.SetTerritoryInstances(
-			_conf.Instances,
-			_territoryManager
-				.GetTerritoryIds()
-				.Join(
-					_territoryManager.GetMapIds(),
-					territory => territory.territory,
-					map => map.territory,
-					(territory, map) =>
-						(territory.territory, (territory.territoryId, map.mapId))
-				)
-		);
 }

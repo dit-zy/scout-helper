@@ -9,6 +9,7 @@ using System.Text;
 using CSharpFunctionalExtensions;
 using Dalamud.Plugin.Services;
 using Dalamud.Utility;
+using DitzyExtensions.Collection;
 using DitzyExtensions.Functional;
 using Newtonsoft.Json;
 using ScoutHelper.Config;
@@ -128,7 +129,7 @@ public class SirenManager {
 
 		var patchesData = data
 			.SelectMany(patchData => ParsePatchData(territoryManager, mobManager, patchData))
-			.WithValue(patches => patches.ToDict())
+			.WithValue(patches => patches.AsDict())
 			.ForEachError(error => { _log.Error(error); });
 
 		var mobToPatch = patchesData
@@ -138,7 +139,7 @@ public class SirenManager {
 					mapData => mapData.Mobs.Select(mob => (mob, entry.Key))
 				)
 			)
-			.ToDict();
+			.AsDict();
 
 		_log.Debug("Siren data loaded.");
 
@@ -188,7 +189,7 @@ public class SirenManager {
 								);
 							}
 						)
-						.ToImmutable();
+						.AsList();
 
 					return (mapName: mapData.Key, spawnPoints);
 				}
@@ -199,7 +200,7 @@ public class SirenManager {
 					.Select(id => (id, mapData.spawnPoints))
 					.ToResult($"No territoryId found for territoryName: {mapData.mapName}")
 			)
-			.WithValue(value => value.ToDict());
+			.WithValue(value => value.AsDict());
 
 		return parsedMobOrder.JoinWith(
 			mapResults,

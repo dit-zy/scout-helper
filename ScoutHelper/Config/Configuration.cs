@@ -4,6 +4,7 @@ using System.Linq;
 using Dalamud.Configuration;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
+using DitzyExtensions.Collection;
 using ScoutHelper.Models;
 using XIVHuntUtils;
 using XIVHuntUtils.Models;
@@ -52,7 +53,7 @@ public class Configuration : IPluginConfiguration {
 	public DateTime LastInstancePatchUpdate = DateTime.UnixEpoch;
 
 	[NotManaged] public Dictionary<uint, uint> Instances = new();
-	[NotManaged] public (Territory, uint)[] LatestPatchInstances = HuntConstants.LatestPatchIncreasedInstances.Instances.ToArray();
+	[NotManaged] public (Territory, uint)[] LatestPatchInstances = [];
 
 	[NotManaged] public Dictionary<string, string?> ConfigDefaults = new();
 

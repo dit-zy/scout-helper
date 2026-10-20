@@ -7,7 +7,9 @@ using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using DitzyExtensions;
+using DitzyExtensions.Collection;
 using DitzyExtensions.Functional;
+// ReSharper disable MemberHidesStaticFromOuterClass
 
 namespace ScoutHelper.Windows;
 
