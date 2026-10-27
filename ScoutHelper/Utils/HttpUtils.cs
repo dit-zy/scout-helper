@@ -4,6 +4,7 @@ using System.Text;
 using System.Threading.Tasks;
 using CSharpFunctionalExtensions;
 using Dalamud.Plugin.Services;
+using DitzyExtensions;
 using Newtonsoft.Json;
 using ScoutHelper.Models.Http;
 

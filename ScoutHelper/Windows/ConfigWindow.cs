@@ -7,8 +7,10 @@ using System.Runtime.InteropServices;
 using CSharpFunctionalExtensions;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using Dalamud.Interface.Colors;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
+using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
 using DitzyExtensions.Functional;
@@ -44,6 +46,7 @@ public class ConfigWindow : Window, IDisposable {
 	private readonly IPluginLog _log;
 	private readonly IPlayerState _playerState;
 	private readonly Configuration _conf;
+	private readonly InitializationManager _initializationManager;
 	private readonly ITerritoryManager _territoryManager;
 #if DEBUG
 	private readonly TurtleManager _turtleManager;
@@ -52,11 +55,15 @@ public class ConfigWindow : Window, IDisposable {
 	private string _fullTextTemplate;
 	private string _previewFullText = string.Empty;
 	private bool _wasFocused = true;
+	private bool _fetchingInstances = false;
+	private bool _lastInstanceFetchSuccessful = false;
+	private DateTime _instanceSuccessDisplayCutoffTime = DateTime.UnixEpoch;
 
 	public ConfigWindow(
 		IPluginLog log,
 		IPlayerState playerState,
 		Configuration conf,
+		InitializationManager initializationManager,
 #if DEBUG
 		ITerritoryManager territoryManager,
 		TurtleManager turtleManager
@@ -67,6 +74,7 @@ public class ConfigWindow : Window, IDisposable {
 		_log = log;
 		_playerState = playerState;
 		_conf = conf;
+		_initializationManager = initializationManager;
 		_territoryManager = territoryManager;
 #if DEBUG
 		_turtleManager = turtleManager;
@@ -134,7 +142,42 @@ public class ConfigWindow : Window, IDisposable {
 	}
 
 	private void DrawAdvancedTab() {
-		ImGuiPlus.Heading("ADVANCED SETTINGS");
+		ImGuiPlus.Heading("INSTANCES");
+		ImGuiPlus.ParagraphSpacing();
+		DrawConfigTextInput(nameof(Configuration.InstancesWebFetchUrl), ref _conf.InstancesWebFetchUrl);
+		{
+			var fetchButtonSize = ImGuiHelpers.GetButtonSize("re-fetch instances");
+			if (DateTime.UtcNow < _instanceSuccessDisplayCutoffTime) {
+				using (ImRaii.Disabled()) {
+					var icon = _lastInstanceFetchSuccessful ? FontAwesomeIcon.Check : FontAwesomeIcon.Times;
+					var fgCol = _lastInstanceFetchSuccessful ? ImGuiColors.SuccessForeground : ImGuiColors.ErrorForeground;
+					var bgCol = _lastInstanceFetchSuccessful ? ImGuiColors.SuccessBackground : ImGuiColors.ErrorBackground;
+					ImGuiPlus.WithStyle((ImGuiCol.Text, fgCol), (ImGuiCol.Button, bgCol)).Do(() => {
+							ImGuiComponents.IconButton(icon, fetchButtonSize / ImGuiHelpers.GlobalScale);
+						}
+					);
+				}
+			} else {
+				var fetchInstancesClicked = _fetchingInstances
+					? ImGuiComponents.IconButton(FontAwesomeIcon.Spinner, fetchButtonSize / ImGuiHelpers.GlobalScale)
+					: ImGui.Button("re-fetch instances", fetchButtonSize);
+				if (fetchInstancesClicked) {
+					_fetchingInstances = true;
+					_initializationManager
+						.FetchTerritoryInstances()
+						.ContinueWith(task => {
+								_fetchingInstances = false;
+								_instanceSuccessDisplayCutoffTime = DateTime.UtcNow + TimeSpan.FromSeconds(3);
+								_lastInstanceFetchSuccessful = task.IsCompletedSuccessfully && task.Result.IsSuccess;
+							}
+						);
+				}
+			}
+		}
+
+		ImGuiPlus.Separator();
+
+		ImGuiPlus.Heading("DISCORD");
 		ImGuiPlus.ParagraphSpacing();
 		DrawConfigTextInput(nameof(Configuration.DiscordWebhook), ref _conf.DiscordWebhook);
 		DrawConfigCheckboxInput(nameof(Configuration.DiscordShowButton), ref _conf.DiscordShowButton);
@@ -272,11 +315,11 @@ public class ConfigWindow : Window, IDisposable {
 				.SelectResults(territory => _territoryManager
 					.GetTerritoryId(territory.Name())
 					.Map(territoryId => (
-						territoryId,
-						_conf.LatestPatchInstances
-							.Where(instances => instances.Item1.Id() == territoryId)
-							.Select(instances => instances.Item2)
-							.FirstOrDefault(1U)
+							territoryId,
+							_conf.LatestPatchInstances
+								.Where(instances => instances.Item1.Id() == territoryId)
+								.Select(instances => instances.Item2)
+								.FirstOrDefault(1U)
 						)
 					)
 				)

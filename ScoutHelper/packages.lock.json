@@ -16,9 +16,9 @@
       },
       "DitzyExtensions": {
         "type": "Direct",
-        "requested": "[3.3.0-SNAPSHOT-2, )",
-        "resolved": "3.3.0-SNAPSHOT-2",
-        "contentHash": "iYrHqhdFDZnLZLpaArR/UmI0kbXTvQjS23Xm0x/mGulC7GZFqc/CpkdUJUlg6LdcKe3pZsNBCrKZuJOspGSTAA==",
+        "requested": "[3.3.0-SNAPSHOT-3, )",
+        "resolved": "3.3.0-SNAPSHOT-3",
+        "contentHash": "heacOomF+QDllFAS2XzZXPoDxiJBU9N7SYIEGlSsKEEFM4cxL/0m/E7MbtSyf3kJ558C5huiPCVx1eCbFGLi1w==",
         "dependencies": {
           "CSharpFunctionalExtensions": "3.6.0"
         }
@@ -61,12 +61,12 @@
       },
       "XIVHuntUtils": {
         "type": "Direct",
-        "requested": "[1.6.3-SNAPSHOT-3, )",
-        "resolved": "1.6.3-SNAPSHOT-3",
-        "contentHash": "1NsgQpTcj9xWJHyFZF6er8nLkoCtR9AKCaOpxa+JaqxEYA0rFrXkb5FcrpW6DDSsGbaePikWcEgmA9byMl0MuQ==",
+        "requested": "[1.6.4-SNAPSHOT-5, )",
+        "resolved": "1.6.4-SNAPSHOT-5",
+        "contentHash": "+N+Cqc6a+2eSIYZF1IZQZ0R3rq7qUVFkKnwbC3hzCeIvCtXpkb8dKLV/E1JfnMrsyA0knFQH7mIXoDx1zi5VWA==",
         "dependencies": {
           "CSharpFunctionalExtensions": "3.6.0",
-          "DitzyExtensions": "3.2.0"
+          "DitzyExtensions": "3.3.0-SNAPSHOT-2"
         }
       },
       "Microsoft.Extensions.Configuration": {

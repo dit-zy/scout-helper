@@ -13,6 +13,7 @@ using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
 using Dalamud.Utility.Numerics;
+using DitzyExtensions;
 using DitzyExtensions.Collection;
 using DitzyExtensions.Functional;
 using ScoutHelper.Config;

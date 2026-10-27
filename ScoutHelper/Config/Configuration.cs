@@ -54,6 +54,7 @@ public class Configuration : IPluginConfiguration {
 
 	[NotManaged] public Dictionary<uint, uint> Instances = new();
 	[NotManaged] public (Territory, uint)[] LatestPatchInstances = [];
+	public string InstancesWebFetchUrl = WebConstants.InstanceCountWebFileUrl;
 
 	[NotManaged] public Dictionary<string, string?> ConfigDefaults = new();
 
