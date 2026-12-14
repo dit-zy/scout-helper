@@ -30,6 +30,7 @@ public static class Constants {
 	public const string BearDataFile = @"Data\Bear.json";
 	public const string SirenDataFile = @"Data\Siren.json";
 	public const string TurtleDataFile = @"Data\Turtle.json";
+	public const string PrimeDataFile = @"Data\Prime.json";
 
 	public const string DiscordIconFilePrefix = @"Images\discord-logo";
 

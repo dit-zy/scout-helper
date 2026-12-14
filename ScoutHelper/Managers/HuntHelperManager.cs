@@ -7,7 +7,9 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
+using DitzyExtensions.Collection;
 using ScoutHelper.Utils;
+using static DitzyExtensions.MathUtils;
 
 namespace ScoutHelper.Managers;
 
@@ -22,6 +24,10 @@ public class HuntHelperManager : IDisposable {
 	private readonly ICallGateSubscriber<bool> _cgDisable;
 	private readonly ICallGateSubscriber<List<TrainMob>> _cgGetTrainList;
 	private readonly ICallGateSubscriber<TrainMob, bool> _cgMarkSeen;
+
+#if DEBUG
+	public bool DebugTrain = false;
+#endif
 
 	public bool Available { get; private set; } = false;
 
@@ -87,6 +93,25 @@ public class HuntHelperManager : IDisposable {
 	}
 
 	public Result<List<TrainMob>, string> GetTrainList() {
+#if DEBUG
+		if (DebugTrain) {
+			_log.Debug("Returning debug train from Hunt Helper.");
+			var debugTrain = new[] {
+					(13436, 1192, V2(19, 20)),
+					(13435, 1192, V2(4, 29)),
+					(13158, 1191, V2(14, 26)),
+					(12692, 1189, V2(23, 14)),
+					(8906, 813, V2(12, 12)),
+					(8907, 813, V2(14, 25)),
+					(8655, 816, V2(8, 27)),
+				}.SelectEntries((mobId, territoryId, pos) =>
+					new TrainMob("", (uint)mobId, (uint)territoryId, 0, null, pos, false, DateTime.Now)
+				)
+				.AsList();
+			return new List<TrainMob>(debugTrain);
+		}
+#endif
+
 		if (!Available) {
 			return "Hunt Helper is not currently available ;-;";
 		}

@@ -73,6 +73,7 @@ public sealed class Plugin : IDalamudPlugin {
 					pluginInterface.PluginFilePath(Constants.BearDataFile),
 					pluginInterface.PluginFilePath(Constants.SirenDataFile),
 					pluginInterface.PluginFilePath(Constants.TurtleDataFile),
+					pluginInterface.PluginFilePath(Constants.PrimeDataFile),
 					pluginInterface.PluginFilePath(Constants.DiscordIconFilePrefix)
 				)
 			)
@@ -83,6 +84,7 @@ public sealed class Plugin : IDalamudPlugin {
 			.AddSingleton<BearManager>()
 			.AddSingleton<SirenManager>()
 			.AddSingleton<TurtleManager>()
+			.AddSingleton<PrimeManager>()
 			.AddSingleton<DiscordManager>()
 			.AddSingleton<ConfigWindow>()
 			.AddSingleton<MainWindow>()

@@ -14,11 +14,12 @@
 	</PropertyGroup>
 
 	<ItemGroup Label="dependencies">
+		<PackageReference Include="LZStringCSharp" Version="1.4.0" />
 		<PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.1"/>
 
 		<PackageReference Include="CSharpFunctionalExtensions" Version="3.6.0"/>
-		<PackageReference Include="DitzyExtensions" Version="3.3.0-SNAPSHOT-3"/>
-		<PackageReference Include="XIVHuntUtils" Version="1.6.4-SNAPSHOT-5" />
+		<PackageReference Include="DitzyExtensions" Version="3.3.0"/>
+		<PackageReference Include="XIVHuntUtils" Version="1.6.4" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -43,7 +44,10 @@
 	  <EmbeddedResource Include="Data\Siren.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </EmbeddedResource>
-	  <EmbeddedResource Include="Data\Turtle.json">
+		<EmbeddedResource Include="Data\Turtle.json">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</EmbeddedResource>
+	  <EmbeddedResource Include="Data\Prime.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </EmbeddedResource>
 		<EmbeddedResource Include="Images\discord-logo.png">
@@ -52,5 +56,9 @@
 		<EmbeddedResource Include="Images\discord-icon-bg.png">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</EmbeddedResource>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Content Include="Data\Prime.json" />
 	</ItemGroup>
 </Project>

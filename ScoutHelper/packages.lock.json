@@ -16,9 +16,9 @@
       },
       "DitzyExtensions": {
         "type": "Direct",
-        "requested": "[3.3.0-SNAPSHOT-3, )",
-        "resolved": "3.3.0-SNAPSHOT-3",
-        "contentHash": "heacOomF+QDllFAS2XzZXPoDxiJBU9N7SYIEGlSsKEEFM4cxL/0m/E7MbtSyf3kJ558C5huiPCVx1eCbFGLi1w==",
+        "requested": "[3.3.0, )",
+        "resolved": "3.3.0",
+        "contentHash": "k6fwxYzIOKkOv3rN4ajUoGTDGOJNgfTaxHOVV27TkpXKMRlDutwNOV101Ye2PTqkTSKxFd7aL9nElGpNxkPsqg==",
         "dependencies": {
           "CSharpFunctionalExtensions": "3.6.0"
         }
@@ -28,6 +28,15 @@
         "requested": "[1.2.39, )",
         "resolved": "1.2.39",
         "contentHash": "fcFN01tDTIQqDuTwr1jUQK/geofiwjG5DycJQOnC72i1SsLAk1ELe+apBOuZ11UMQG8YKFZG1FgvjZPbqHyatg=="
+      },
+      "LZStringCSharp": {
+        "type": "Direct",
+        "requested": "[1.4.0, )",
+        "resolved": "1.4.0",
+        "contentHash": "lZ53+d+hgwimdo+q4JMTSHJhbkcFh5Iwt9zfp5eQOsOy0soiZBz84jLjfST2urhr1TJyLJ3lxRBWfxDo1WQpIQ==",
+        "dependencies": {
+          "NETStandard.Library": "1.6.1"
+        }
       },
       "Microsoft.Extensions.Hosting": {
         "type": "Direct",
@@ -61,12 +70,12 @@
       },
       "XIVHuntUtils": {
         "type": "Direct",
-        "requested": "[1.6.4-SNAPSHOT-5, )",
-        "resolved": "1.6.4-SNAPSHOT-5",
-        "contentHash": "+N+Cqc6a+2eSIYZF1IZQZ0R3rq7qUVFkKnwbC3hzCeIvCtXpkb8dKLV/E1JfnMrsyA0knFQH7mIXoDx1zi5VWA==",
+        "requested": "[1.6.4, )",
+        "resolved": "1.6.4",
+        "contentHash": "2OgixU8Fn4RONsZ25InArSdZWQaA4Irxj3qcqnME5ij8GCpjkn9eFuEn9HW1qmkC1vNoxYRq5yp3OWtVabyR8Q==",
         "dependencies": {
           "CSharpFunctionalExtensions": "3.6.0",
-          "DitzyExtensions": "3.3.0-SNAPSHOT-2"
+          "DitzyExtensions": "3.3.0"
         }
       },
       "Microsoft.Extensions.Configuration": {
@@ -318,6 +327,19 @@
         "type": "Transitive",
         "resolved": "10.0.1",
         "contentHash": "DO8XrJkp5x4PddDuc/CH37yDBCs9BYN6ijlKyR3vMb55BP1Vwh90vOX8bNfnKxr5B2qEI3D8bvbY1fFbDveDHQ=="
+      },
+      "Microsoft.NETCore.Platforms": {
+        "type": "Transitive",
+        "resolved": "1.1.0",
+        "contentHash": "kz0PEW2lhqygehI/d6XsPCQzD7ff7gUJaVGPVETX611eadGsA3A877GdSlU0LRVMCTH/+P3o2iDTak+S08V2+A=="
+      },
+      "NETStandard.Library": {
+        "type": "Transitive",
+        "resolved": "1.6.1",
+        "contentHash": "WcSp3+vP+yHNgS8EV5J7pZ9IRpeDuARBPN28by8zqff1wJQXm26PVU8L3/fYLBJVU7BtDyqNVWq2KlCVvSSR4A==",
+        "dependencies": {
+          "Microsoft.NETCore.Platforms": "1.1.0"
+        }
       },
       "System.Diagnostics.EventLog": {
         "type": "Transitive",

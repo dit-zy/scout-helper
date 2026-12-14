@@ -147,8 +147,6 @@ public static partial class Utils {
 
 	public static string Lower(this string s) => s.ToLowerInvariant();
 
-	public static string Join(this IEnumerable<string> source, string? separator) => string.Join(separator, source);
-
 	public static ReadOnlySeString ToSeString(this string str) => new(str);
 
 	public static float AsFloat(this string str) => float.Parse(str, CultureInfo.InvariantCulture);

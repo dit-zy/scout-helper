@@ -9,6 +9,7 @@ using System.Text;
 using CSharpFunctionalExtensions;
 using Dalamud.Plugin.Services;
 using Dalamud.Utility;
+using DitzyExtensions;
 using DitzyExtensions.Collection;
 using DitzyExtensions.Functional;
 using Newtonsoft.Json;
@@ -19,7 +20,6 @@ using ScoutHelper.Utils;
 using XIVHuntUtils.Managers;
 using XIVHuntUtils.Models;
 using static DitzyExtensions.MathUtils;
-using static ScoutHelper.Utils.Utils;
 using TrainMob = ScoutHelper.Models.TrainMob;
 
 namespace ScoutHelper.Managers;

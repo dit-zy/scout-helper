@@ -129,4 +129,10 @@
 	<data name="ConfigWindowTweaksInstanceResetTooltip" xml:space="preserve">
 		<value>reset all configured instances to the current patch defaults.</value>
 	</data>
+	<data name="PrimeButton" xml:space="preserve">
+		<value>Prime Hunts</value>
+	</data>
+	<data name="PrimeButtonTooltip" xml:space="preserve">
+		<value>generate a Prime Hunts link from the Hunt Helper train recorder data.</value>
+	</data>
 </root>

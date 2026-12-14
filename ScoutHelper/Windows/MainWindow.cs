@@ -21,9 +21,7 @@ using ScoutHelper.Localization;
 using ScoutHelper.Managers;
 using ScoutHelper.Utils;
 using XIVHuntUtils.Models;
-using XIVHuntUtils.Utils;
 using static DitzyExtensions.MathUtils;
-using static DitzyExtensions.VectorExtensions;
 using static ScoutHelper.Utils.Utils;
 using TrainMob = ScoutHelper.Models.TrainMob;
 
@@ -49,10 +47,12 @@ public class MainWindow : Window, IDisposable {
 	private readonly IPlayerState _playerState;
 	private readonly Configuration _conf;
 	private readonly IChatGui _chat;
+	private readonly InitializationManager _initializationManager;
 	private readonly HuntHelperManager _huntHelperManager;
 	private readonly BearManager _bearManager;
 	private readonly SirenManager _sirenManager;
 	private readonly TurtleManager _turtleManager;
+	private readonly PrimeManager _primeManager;
 	private readonly DiscordManager _discordManager;
 	private readonly ConfigWindow _configWindow;
 
@@ -88,10 +88,12 @@ public class MainWindow : Window, IDisposable {
 		IPlayerState playerState,
 		Configuration conf,
 		IChatGui chat,
+		InitializationManager initializationManager,
 		HuntHelperManager huntHelperManager,
 		BearManager bearManager,
 		SirenManager sirenManager,
 		TurtleManager turtleManager,
+		PrimeManager primeManager,
 		DiscordManager discordManager,
 		ConfigWindow configWindow
 	) : base(
@@ -103,10 +105,12 @@ public class MainWindow : Window, IDisposable {
 		_playerState = playerState;
 		_conf = conf;
 		_chat = chat;
+		_initializationManager = initializationManager;
 		_huntHelperManager = huntHelperManager;
 		_bearManager = bearManager;
 		_sirenManager = sirenManager;
 		_turtleManager = turtleManager;
+		_primeManager = primeManager;
 		_discordManager = discordManager;
 		_configWindow = configWindow;
 
@@ -191,6 +195,12 @@ public class MainWindow : Window, IDisposable {
 		_conf.Save();
 
 		GC.SuppressFinalize(this);
+	}
+
+	public override void OnOpen() {
+		if (!_initializationManager.InitializedInstances) {
+			_initializationManager.FetchTerritoryInstances();
+		}
 	}
 
 	public override void Draw() {
@@ -327,6 +337,8 @@ public class MainWindow : Window, IDisposable {
 			}
 			ImGui.EndPopup();
 		}
+
+		DrawPrimeButton();
 	}
 
 	private void DrawSirenButton() {
@@ -427,6 +439,29 @@ public class MainWindow : Window, IDisposable {
 			);
 		if (ImGui.IsItemHovered()) ImGuiPlus.CreateTooltip(Strings.TurtleCollabButtonTooltip);
 		if (turtleCollabPressed.IsClicked) ImGui.OpenPopup("turtle collab popup");
+	}
+
+	private void DrawPrimeButton() {
+		var buttonState = GeneratorButton(
+			"prime_button",
+			Strings.PrimeButton,
+			ButtonSize,
+			ImDrawFlags.RoundCornersAll,
+			Strings.PrimeButtonTooltip
+		);
+
+		if (!buttonState.gen) return;
+
+		_chat.TaggedPrint("Generating Prime link...");
+		GenerateLink(
+			train => _primeManager.GenerateLink(train),
+			(trainList, link) => {
+				link
+					.ForEachError(errorMessage => _chat.TaggedPrintError(errorMessage))
+					.Value
+					.Execute(linkData => CopyLink(trainList, "prime", linkData.HighestPatch, linkData.Url, buttonState.disc));
+			}
+		);
 	}
 
 	private void DrawTurtleCollabPopup() {

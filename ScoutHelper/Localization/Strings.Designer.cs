@@ -304,6 +304,24 @@ namespace ScoutHelper.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Prime Hunts.
+        /// </summary>
+        internal static string PrimeButton {
+            get {
+                return ResourceManager.GetString("PrimeButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to generate a Prime Hunts link from the Hunt Helper train recorder data..
+        /// </summary>
+        internal static string PrimeButtonTooltip {
+            get {
+                return ResourceManager.GetString("PrimeButtonTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Siren Hunts.
         /// </summary>
         internal static string SirenButton {

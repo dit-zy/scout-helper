@@ -13,20 +13,17 @@ using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
+using DitzyExtensions.Collection;
 using DitzyExtensions.Functional;
 using ScoutHelper.Config;
 using ScoutHelper.Localization;
+using ScoutHelper.Managers;
 using ScoutHelper.Utils;
 using XIVHuntUtils.Managers;
 using XIVHuntUtils.Models;
 using static DitzyExtensions.MathUtils;
 using static ScoutHelper.Utils.Utils;
 using TrainMob = ScoutHelper.Models.TrainMob;
-
-#if DEBUG
-using DitzyExtensions.Collection;
-using ScoutHelper.Managers;
-#endif
 
 namespace ScoutHelper.Windows;
 
@@ -50,6 +47,7 @@ public class ConfigWindow : Window, IDisposable {
 	private readonly ITerritoryManager _territoryManager;
 #if DEBUG
 	private readonly TurtleManager _turtleManager;
+	private readonly HuntHelperManager _huntHelperManager;
 #endif
 
 	private string _fullTextTemplate;
@@ -65,11 +63,10 @@ public class ConfigWindow : Window, IDisposable {
 		Configuration conf,
 		InitializationManager initializationManager,
 #if DEBUG
-		ITerritoryManager territoryManager,
-		TurtleManager turtleManager
-#else
-		ITerritoryManager territoryManager
+		TurtleManager turtleManager,
+		HuntHelperManager huntHelperManager,
 #endif
+		ITerritoryManager territoryManager
 	) : base(Strings.ConfigWindowTitle) {
 		_log = log;
 		_playerState = playerState;
@@ -78,6 +75,7 @@ public class ConfigWindow : Window, IDisposable {
 		_territoryManager = territoryManager;
 #if DEBUG
 		_turtleManager = turtleManager;
+		_huntHelperManager = huntHelperManager;
 #endif
 
 		_fullTextTemplate = _conf.CopyTemplate;
@@ -96,6 +94,10 @@ public class ConfigWindow : Window, IDisposable {
 
 	public override void OnOpen() {
 		_previewFullText = ComputePreviewFullText();
+
+		if (!_initializationManager.InitializedInstances) {
+			_initializationManager.FetchTerritoryInstances();
+		}
 	}
 
 	public override void OnClose() {
@@ -186,9 +188,10 @@ public class ConfigWindow : Window, IDisposable {
 
 #if DEBUG
 		ImGuiPlus.Separator();
-		if (ImGui.Button("Gen Test Scouts")) {
+		if (ImGui.Button("Gen Test Turtle Scouts")) {
 			SubmitTurtleTestScouts();
 		}
+		ImGui.Checkbox("Use Hunt Helper Debug Train?", ref _huntHelperManager.DebugTrain);
 #endif
 	}
 
@@ -254,6 +257,7 @@ public class ConfigWindow : Window, IDisposable {
 			_conf.TurtleApiSpawnOccupiedPath = DefaultConf.TurtleApiSpawnOccupiedPath;
 			_conf.TurtleBaseUrl = DefaultConf.TurtleBaseUrl;
 			_conf.TurtleTrainPath = DefaultConf.TurtleTrainPath;
+			_conf.PrimeBaseUrl = DefaultConf.PrimeBaseUrl;
 		}
 		if (ImGui.IsItemHovered()) ImGuiPlus.CreateTooltip("reset all tracker configs to their defaults.");
 
@@ -276,6 +280,11 @@ public class ConfigWindow : Window, IDisposable {
 			DrawConfigTextInput(nameof(Configuration.TurtleApiSpawnOccupiedPath), ref _conf.TurtleApiSpawnOccupiedPath);
 			DrawConfigTextInput(nameof(Configuration.TurtleBaseUrl), ref _conf.TurtleBaseUrl);
 			DrawConfigTextInput(nameof(Configuration.TurtleTrainPath), ref _conf.TurtleTrainPath);
+			ImGui.TreePop();
+		}
+
+		if (ImGui.TreeNode("PRIME")) {
+			DrawConfigTextInput(nameof(Configuration.PrimeBaseUrl), ref _conf.PrimeBaseUrl);
 			ImGui.TreePop();
 		}
 	}

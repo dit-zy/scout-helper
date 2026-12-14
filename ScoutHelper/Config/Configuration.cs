@@ -37,6 +37,8 @@ public class Configuration : IPluginConfiguration {
 	public bool IncludeNameInTurtleSession = true;
 	public bool IncludeOccupiedSpawnsInTurtleSession = true;
 
+	public string PrimeBaseUrl = "https://prime-hunt-tools.web.app/share/v1/";
+
 	public string DiscordWebhook = string.Empty;
 	public bool DiscordShowButton = true;
 	public bool DiscordEnableGenAltClick = true;

@@ -26,6 +26,8 @@ public class InitializationManager {
 	private readonly Configuration _conf;
 	private readonly ITerritoryManager _territoryManager;
 
+	public bool InitializedInstances { get; private set; } = false;
+
 	public InitializationManager(
 		IPluginLog log,
 		IChatGui chat,
@@ -93,6 +95,8 @@ public class InitializationManager {
 						_conf.Save();
 
 						TerritoryExtensions.SetTerritoryInstanceMap(_conf.Instances.AsPairs());
+
+						InitializedInstances = true;
 
 						_log.Info("instances updated successfully.");
 					}
