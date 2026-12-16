@@ -40,8 +40,8 @@ public class Configuration : IPluginConfiguration {
 	public string PrimeBaseUrl = "https://prime-hunt-tools.web.app/share/v1/";
 
 	public string DiscordWebhook = string.Empty;
-	public bool DiscordShowButton = true;
-	public bool DiscordEnableGenAltClick = true;
+	public bool DiscordShowButton = false;
+	public bool DiscordEnableGenAltClick = false;
 	public bool DiscordSkipConfirmation = false;
 
 	public string CopyTemplate = Constants.DefaultCopyTemplate;
