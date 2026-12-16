@@ -7,15 +7,17 @@ using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using DitzyExtensions;
 using DitzyExtensions.Collection;
 using DitzyExtensions.Functional;
+using static DitzyExtensions.MathUtils;
 
 // ReSharper disable MemberHidesStaticFromOuterClass
 
 namespace ScoutHelper.Windows;
 
 public static class ImGuiPlus {
+	public static readonly string BulletChar = "▪";
+
 	#region wrappers
 
 	private static readonly Stack<Vector2> CursorPosStack = new(4);
@@ -175,7 +177,15 @@ public static class ImGuiPlus {
 	}
 
 	public static void ParagraphSpacing() {
-		ImGui.Dummy(MathUtils.V2(0, 0.50f * ImGui.GetFontSize()));
+		ImGui.Dummy(V2(0, 0.50f * ImGui.GetFontSize()));
+	}
+
+	public static void MultiParagraphText(params string[] text) {
+		text.ForEach((paragraph, i) => {
+				if (0 < i) ParagraphSpacing();
+				ImGui.TextWrapped(paragraph);
+			}
+		);
 	}
 
 	public static void CreateTooltip(string text, float width = 12f) {
@@ -221,6 +231,28 @@ public static class ImGuiPlus {
 		}
 
 		return clicked;
+	}
+
+	public static void BulletedList(string tableId, IList<string> entries) {
+		WithStyle(ImGuiStyleVar.CellPadding, V2(0, 0)).Do(() => {
+				if (!ImGui.BeginTable(tableId, 2, ImGuiTableFlags.SizingFixedFit))
+					return;
+				ImGui.TableSetupColumn("dot", ImGuiTableColumnFlags.WidthFixed);
+				ImGui.TableSetupColumn("content", ImGuiTableColumnFlags.WidthStretch);
+
+				entries.ForEach(entry => {
+						ImGui.TableNextRow();
+						ImGui.TableNextColumn();
+						ImGui.Text(BulletChar);
+
+						ImGui.TableNextColumn();
+						ImGui.TextWrapped(entry);
+					}
+				);
+
+				ImGui.EndTable();
+			}
+		);
 	}
 
 	public static void DrawApproveDenyButtons(

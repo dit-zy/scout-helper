@@ -16,6 +16,7 @@
 	<ItemGroup Label="dependencies">
 		<PackageReference Include="LZStringCSharp" Version="1.4.0" />
 		<PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.1"/>
+		<PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
 
 		<PackageReference Include="CSharpFunctionalExtensions" Version="3.6.0"/>
 		<PackageReference Include="DitzyExtensions" Version="3.3.0"/>

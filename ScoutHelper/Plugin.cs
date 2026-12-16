@@ -7,7 +7,9 @@ using Dalamud.Interface.ManagedFontAtlas;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
+using DitzyExtensions;
 using Microsoft.Extensions.DependencyInjection;
+using OpenTelemetry.Metrics;
 using ScoutHelper.Config;
 using ScoutHelper.Localization;
 using ScoutHelper.Managers;
@@ -86,6 +88,7 @@ public sealed class Plugin : IDalamudPlugin {
 			.AddSingleton<TurtleManager>()
 			.AddSingleton<PrimeManager>()
 			.AddSingleton<DiscordManager>()
+			.AddSingleton<MetricsManager>()
 			.AddSingleton<ConfigWindow>()
 			.AddSingleton<MainWindow>()
 			.AddSingleton<InitializationManager>()

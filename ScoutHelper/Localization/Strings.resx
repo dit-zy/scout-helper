@@ -135,4 +135,40 @@
 	<data name="PrimeButtonTooltip" xml:space="preserve">
 		<value>generate a Prime Hunts link from the Hunt Helper train recorder data.</value>
 	</data>
+	<data name="AnalyticsConsentModalTitle" xml:space="preserve">
+		<value>DATA COLLECTION CONSENT</value>
+	</data>
+	<data name="AnalyticsConsentModalText" xml:space="preserve">
+		<value>Want to help Scout Helper improve?
+I'd like to know which trackers people are using, to prioritize new features. I'll collect no character, user, system, world, or any other data than a count of main window button clicks.
+You can change your consent any time in Settings. Do you consent to the anonymous collection of your button clicks?</value>
+	</data>
+	<data name="AnalyticsConsentModalButtonApprove" xml:space="preserve">
+		<value>I CONSENT</value>
+	</data>
+	<data name="AnalyticsConsentModalButtonReject" xml:space="preserve">
+		<value>NO THANKS</value>
+	</data>
+	<data name="ConfigWindowAnalyticsHeading" xml:space="preserve">
+		<value>DATA COLLECTION</value>
+	</data>
+	<data name="ConfigWindowAnalyticsDescription" xml:space="preserve">
+		<value>Want to help Scout Helper improve?
+I'd like to know which trackers people are using, to prioritize new features. I'll collect no character, user, system, world, or any other data than a count of main window button clicks.
+You can change your consent here at any time, and see the full list just below of all data collected.</value>
+	</data>
+	<data name="ConfigWindowAnalyticsDataTreeLabel" xml:space="preserve">
+		<value>DATA COLLECTED</value>
+	</data>
+	<data name="ConfigWindowAnalyticsDataListDescription" xml:space="preserve">
+		<value>A count of the following items is collected:</value>
+	</data>
+	<data name="ConfigWindowAnalyticsDataList" xml:space="preserve">
+		<value>each tracker generator button clicked
+turtle collab created/joined
+discord post made (if using the discord webhook feature)</value>
+	</data>
+	<data name="ConfigWindowAnalyticsCheckbox" xml:space="preserve">
+		<value>enable anonymous data collection?</value>
+	</data>
 </root>

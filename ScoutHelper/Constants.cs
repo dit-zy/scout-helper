@@ -62,6 +62,14 @@ public static class Constants {
 	public static readonly string DiscordAvatarUrl =
 		"https://raw.githubusercontent.com/dit-zy/scout-helper/refs/heads/main/images/icon.png";
 
+	internal static readonly string OtlpDefaultEndpoint = "https://otlp-gateway-prod-us-east-6.grafana.net/otlp/v1/logs";
+
+	internal static readonly string OtlpDefaultKey =
+		"MTk2NjU5NzpnbGNfZXlKdklqb2lNakF5TnpFeE15SXNJbTRp"
+		+ "T2lKelkyOTFkRjlvWld4d1pYSWlMQ0pySWpvaU1GTlZOR3d4"
+		+ "WlRJM1VXcFZkRlF5TnpsVVpsRTJTelpHSWl3aWJTSTZleUp5"
+		+ "SWpvaWNISnZaQzExY3kxbFlYTjBMVE1pZlgwPQ==";
+
 	#endregion
 
 	static Constants() {

@@ -117,6 +117,7 @@ public class ConfigWindow : Window, IDisposable {
 		_wasFocused = IsFocused;
 
 		if (ImGui.BeginTabBar("conf_tabs")) {
+			DrawTab("INFO", DrawInfoTab);
 			DrawTab("TEMPLATE", DrawTemplateTab);
 			DrawTab("ADVANCED", DrawAdvancedTab);
 			DrawTab("TWEAKS", DrawTweaksTab);
@@ -132,6 +133,45 @@ public class ConfigWindow : Window, IDisposable {
 			}
 			ImGui.EndTabItem();
 		}
+	}
+
+	private void DrawInfoTab() {
+		if (Constants.Notices.IsNotEmpty()) {
+			DrawNoticesSection();
+			ImGuiPlus.Separator();
+		}
+
+		DrawDataCollectionSection();
+	}
+
+	private static void DrawNoticesSection() {
+		ImGuiPlus.Heading("NOTICES");
+		ImGuiPlus.ParagraphSpacing();
+		ImGui.TextWrapped(
+			"the current active notices. here you can see the current notices even if you've dismissed them."
+		);
+
+		ImGuiPlus.ParagraphSpacing();
+		var tableId = "notices";
+		ImGuiPlus.BulletedList(tableId, Constants.Notices);
+	}
+
+	private void DrawDataCollectionSection() {
+		ImGuiPlus.Heading(Strings.ConfigWindowAnalyticsHeading);
+
+		ImGuiPlus.ParagraphSpacing();
+		ImGuiPlus.MultiParagraphText(Strings.ConfigWindowAnalyticsDescription.Split("\n"));
+
+		ImGuiPlus.ParagraphSpacing();
+		using (var tree = ImRaii.TreeNode(Strings.ConfigWindowAnalyticsDataTreeLabel)) {
+			if (tree) {
+				ImGui.TextWrapped(Strings.ConfigWindowAnalyticsDataListDescription);
+				ImGuiPlus.BulletedList("data list", Strings.ConfigWindowAnalyticsDataList.Split("\n"));
+			}
+		}
+
+		ImGuiPlus.ParagraphSpacing();
+		ImGui.Checkbox(Strings.ConfigWindowAnalyticsCheckbox, ref _conf.OtlpCollectMetrics);
 	}
 
 	private void DrawTemplateTab() {

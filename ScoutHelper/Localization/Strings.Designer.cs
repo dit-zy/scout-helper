@@ -60,6 +60,44 @@ namespace ScoutHelper.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to I CONSENT.
+        /// </summary>
+        internal static string AnalyticsConsentModalButtonApprove {
+            get {
+                return ResourceManager.GetString("AnalyticsConsentModalButtonApprove", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NO THANKS.
+        /// </summary>
+        internal static string AnalyticsConsentModalButtonReject {
+            get {
+                return ResourceManager.GetString("AnalyticsConsentModalButtonReject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Want to help Scout Helper improve?
+        ///I&apos;d like to know which trackers people are using, to prioritize new features. I&apos;ll collect no character, user, system, world, or any other data than a count of main window button clicks.
+        ///You can change your consent any time in Settings. Do you consent to the anonymous collection of your button clicks?.
+        /// </summary>
+        internal static string AnalyticsConsentModalText {
+            get {
+                return ResourceManager.GetString("AnalyticsConsentModalText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to DATA COLLECTION CONSENT.
+        /// </summary>
+        internal static string AnalyticsConsentModalTitle {
+            get {
+                return ResourceManager.GetString("AnalyticsConsentModalTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Bear Toolkit.
         /// </summary>
         internal static string BearButton {
@@ -74,6 +112,64 @@ namespace ScoutHelper.Localization {
         internal static string BearButtonTooltip {
             get {
                 return ResourceManager.GetString("BearButtonTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to enable anonymous data collection?.
+        /// </summary>
+        internal static string ConfigWindowAnalyticsCheckbox {
+            get {
+                return ResourceManager.GetString("ConfigWindowAnalyticsCheckbox", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to each tracker generator button clicked
+        ///turtle collab created/joined
+        ///discord post made (if using the discord webhook feature).
+        /// </summary>
+        internal static string ConfigWindowAnalyticsDataList {
+            get {
+                return ResourceManager.GetString("ConfigWindowAnalyticsDataList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A count of the following items is collected:.
+        /// </summary>
+        internal static string ConfigWindowAnalyticsDataListDescription {
+            get {
+                return ResourceManager.GetString("ConfigWindowAnalyticsDataListDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to DATA COLLECTED.
+        /// </summary>
+        internal static string ConfigWindowAnalyticsDataTreeLabel {
+            get {
+                return ResourceManager.GetString("ConfigWindowAnalyticsDataTreeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Want to help Scout Helper improve?
+        ///I&apos;d like to know which trackers people are using, to prioritize new features. I&apos;ll collect no character, user, system, world, or any other data than a count of main window button clicks.
+        ///You can change your consent here at any time, and see the full list just below of all data collected..
+        /// </summary>
+        internal static string ConfigWindowAnalyticsDescription {
+            get {
+                return ResourceManager.GetString("ConfigWindowAnalyticsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to DATA COLLECTION.
+        /// </summary>
+        internal static string ConfigWindowAnalyticsHeading {
+            get {
+                return ResourceManager.GetString("ConfigWindowAnalyticsHeading", resourceCulture);
             }
         }
         
@@ -142,7 +238,7 @@ namespace ScoutHelper.Localization {
         ///
         ///{patch-emote} - the discord emote for the latest patch contained in the recorded train. If there are 6 HW marks and 1 SHB mark in the train, the patch-emote will be &quot;:5x:&quot;.
         ///
-        ///{tracker} - the name  [rest of string was truncated]&quot;;.
+        ///{tracker} - the name of the tra [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string ConfigWindowTemplateVariables {
             get {

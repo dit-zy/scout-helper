@@ -44,11 +44,17 @@ public class Configuration : IPluginConfiguration {
 	public bool DiscordEnableGenAltClick = false;
 	public bool DiscordSkipConfirmation = false;
 
+	public bool OtlpConsentPopupSeen = false;
+	public bool OtlpCollectMetrics = false;
+	public string OtlpEndpoind = Constants.OtlpDefaultEndpoint;
+	public string OtlpAuth = string.Empty;
+
 	public string CopyTemplate = Constants.DefaultCopyTemplate;
 	public bool IsCopyModeFullText = false;
 
 	[NotManaged] public DateTime LastPluginUpdate = DateTime.UnixEpoch;
 	[NotManaged] public DateTime LastNoticeAcknowledged = DateTime.UnixEpoch;
+	[NotManaged] public List<string> AcknowledgedNotices = [];
 
 	[NotManaged]
 	[Obsolete("field no longer needed, but must remain for backwards compatibility")]
