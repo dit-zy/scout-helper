@@ -4,11 +4,13 @@ using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using DitzyExtensions;
 using DitzyExtensions.Collection;
 using DitzyExtensions.Functional;
+
 // ReSharper disable MemberHidesStaticFromOuterClass
 
 namespace ScoutHelper.Windows;
@@ -219,6 +221,39 @@ public static class ImGuiPlus {
 		}
 
 		return clicked;
+	}
+
+	public static void DrawApproveDenyButtons(
+		Vector2 buttonSize,
+		string approveLabel,
+		string denyLabel,
+		Action approveAction,
+		Action denyAction
+	) {
+		var buttonsWidth = buttonSize.X * 2 + ImGui.GetStyle().ItemSpacing.X;
+		ImGuiHelpers.CenterCursorFor(buttonsWidth);
+		WithStyle(
+			(ImGuiCol.Button, ImGuiColors.ErrorForeground),
+			(ImGuiCol.ButtonHovered, ImGuiColors.ErrorForeground),
+			(ImGuiCol.ButtonActive, ImGuiColors.ErrorBackground)
+		).Do(() => {
+				if (ImGui.Button(denyLabel, buttonSize)) {
+					denyAction();
+				}
+			}
+		);
+
+		ImGui.SameLine();
+		WithStyle(
+			(ImGuiCol.Button, ImGuiColors.SuccessForeground),
+			(ImGuiCol.ButtonHovered, ImGuiColors.SuccessForeground),
+			(ImGuiCol.ButtonActive, ImGuiColors.SuccessBackground)
+		).Do(() => {
+				if (ImGui.Button(approveLabel, buttonSize)) {
+					approveAction();
+				}
+			}
+		);
 	}
 
 	public static bool ToggleBar(string strId, ref uint selection, Vector2 size, params string[] labels) {

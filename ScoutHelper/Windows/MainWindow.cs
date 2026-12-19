@@ -592,7 +592,7 @@ public class MainWindow : Window, IDisposable {
 			frameSize = textSize + style.WindowPadding * 2;
 		}
 
-		var buttonSize = ImGuiHelpers.GetButtonSize("___YES___");
+		var buttonSize = ImGuiHelpers.GetButtonSize("___CANCEL___");
 		var buttonsWidth = buttonSize.X * 2 + style.ItemSpacing.X;
 		var promptSize = ImGui.CalcTextSize(promptText) + style.WindowPadding;
 		frameSize.X = MathF.Max(MathF.Max(frameSize.X, buttonsWidth), promptSize.X);
@@ -605,33 +605,15 @@ public class MainWindow : Window, IDisposable {
 		ImGui.Dummy(Vector2.Zero);
 		ImGui.TextWrapped(promptText);
 
-		ImGuiHelpers.CenterCursorFor(buttonsWidth);
-		ImGuiPlus.WithStyle(
-			[
-				(ImGuiCol.Button, ImGuiColors.ErrorForeground),
-				(ImGuiCol.ButtonHovered, ImGuiColors.ErrorForeground),
-				(ImGuiCol.ButtonActive, ImGuiColors.ErrorBackground),
-			]
-		).Do(() => {
-				if (ImGui.Button("NO", buttonSize)) {
-					ImGui.CloseCurrentPopup();
-				}
-			}
-		);
-
-		ImGui.SameLine();
-		ImGuiPlus.WithStyle(
-			[
-				(ImGuiCol.Button, ImGuiColors.SuccessForeground),
-				(ImGuiCol.ButtonHovered, ImGuiColors.SuccessForeground),
-				(ImGuiCol.ButtonActive, ImGuiColors.SuccessBackground),
-			]
-		).Do(() => {
-				if (ImGui.Button("YES", buttonSize)) {
-					_ = PostToDiscord(_latestGeneratedText);
-					ImGui.CloseCurrentPopup();
-				}
-			}
+		ImGuiPlus.DrawApproveDenyButtons(
+			buttonSize,
+			"POST",
+			"CANCEL",
+			() => {
+				_ = PostToDiscord(_latestGeneratedText);
+				ImGui.CloseCurrentPopup();
+			},
+			() => ImGui.CloseCurrentPopup()
 		);
 	}
 
