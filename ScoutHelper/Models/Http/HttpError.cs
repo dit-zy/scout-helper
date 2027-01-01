@@ -45,11 +45,11 @@ public static class HttpErrorExtensions {
 			error => {
 				switch (error.ErrorType) {
 					case HttpErrorType.Timeout: {
-						log.Error(timeoutMsg);
+						log.Error(error.Exception, timeoutMsg);
 						return timeoutMsg;
 					}
 					case HttpErrorType.Canceled: {
-						log.Warning(cancelMsg);
+						log.Warning(error.Exception, cancelMsg);
 						return cancelMsg;
 					}
 					case HttpErrorType.HttpException:

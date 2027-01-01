@@ -55,10 +55,10 @@ public static class HttpUtils {
 			var responseJson = await response.Content.ReadAsStringAsync();
 			log.Debug("Response body: {0:l}", responseJson);
 			return responseJson;
-		} catch (TimeoutException) {
-			return new HttpError(HttpErrorType.Timeout);
-		} catch (OperationCanceledException) {
-			return new HttpError(HttpErrorType.Canceled);
+		} catch (TimeoutException e) {
+			return new HttpError(HttpErrorType.Timeout, e);
+		} catch (OperationCanceledException e) {
+			return new HttpError(HttpErrorType.Canceled, e);
 		} catch (HttpRequestException e) {
 			return new HttpError(HttpErrorType.HttpException, e);
 		} catch (Exception e) {
@@ -111,10 +111,10 @@ public static class HttpUtils {
 			var responseJson = await response.Content.ReadAsStringAsync();
 			log.Debug("Response body: {0:l}", responseJson);
 			return responseJson;
-		} catch (TimeoutException) {
-			return new HttpError(HttpErrorType.Timeout);
-		} catch (OperationCanceledException) {
-			return new HttpError(HttpErrorType.Canceled);
+		} catch (TimeoutException e) {
+			return new HttpError(HttpErrorType.Timeout, e);
+		} catch (OperationCanceledException e) {
+			return new HttpError(HttpErrorType.Canceled, e);
 		} catch (HttpRequestException e) {
 			return new HttpError(HttpErrorType.HttpException, e);
 		} catch (Exception e) {
