@@ -8,11 +8,12 @@ a dalamud helper plugin for making it easier to interact with scout trackers.
 * [FEATURES](#features)
 * [HOW TO USE](#how-to-use)
 	* [COLLABORATIVE SCOUTING](#collaborative-scouting)
+* [CONTRIBUTING](#contributing)
 
 # CONTACT
 
-if you have feedback or questions about the plugin, you can reach me at ditzy.
-zy@pm.me, or find us in the
+if you have feedback or questions about the plugin, you can reach me at
+[ditzy.zy@pm.me](mailto:ditzy.zy@pm.me), or find us in the
 [light trains discord](https://discord.gg/9YjuHqVG)'s #tech channel.
 
 # FEATURES
@@ -73,3 +74,8 @@ same train.
 	* NOTE: when you first push scouted marks to a session after joining it, your
 		whole train will be sent. but after that, only the latest marks that you've
 		seen will be sent (the marks scouted since the last time you pushed marks).
+
+# CONTRIBUTING
+
+if you'd like to contribute to scout helper that is very welcome! check out
+[CONTRIBUTING.md](./CONTRIBUTING.md) for details.
